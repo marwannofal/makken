@@ -1540,3 +1540,11 @@ html, body {
   font-size: .74rem;
   font-weight: 700;
 }
+
+/* === GLOBAL RED REQUIRED BADGE === */
+.subtle-badge.is-required-badge {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+  font-weight: 700;
+}
