@@ -260,6 +260,7 @@ def _render_index(request, sponsors_hub=False):
 def followup(request, pk):
     need = get_object_or_404(query(request.user).prefetch_related("expense_lines__expense_item", "expense_lines__sponsorship_shape"), pk=pk)
     context, status = base(request, "البحث الذكي: محرك الرعاة المحتملون"), 200
+    context["active_page"] = "market_needs_sponsors"
     funding_details(need)
     from partnerships.models import Scope as _ScopeFilter
     default_states = list(need.search_states or DevelopmentState.values)
