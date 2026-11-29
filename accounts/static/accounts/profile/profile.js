@@ -48,8 +48,11 @@
   if (!csrfInput) return;
 
   // Locate the profile card's large avatar circle (supports both redesigned and classic markup)
-  const avatarEl = root.querySelector('[data-profile-avatar], .pf-avatar, .profile-avatar, .profile-hero-avatar, .mk-profile-avatar');
-  if (!avatarEl || avatarEl.dataset.avatarMounted === '1') return;
+  const rawAvatarEl = root.querySelector('[data-profile-avatar], .pf-avatar, .profile-avatar, .profile-hero-avatar, .mk-profile-avatar');
+  if (!rawAvatarEl) return;
+  const parentStyle = rawAvatarEl.parentElement ? getComputedStyle(rawAvatarEl.parentElement) : null;
+  const avatarEl = (parentStyle && parseFloat(parentStyle.borderTopLeftRadius) >= 20) ? rawAvatarEl.parentElement : rawAvatarEl;
+  if (avatarEl.dataset.avatarMounted === '1') return;
   avatarEl.dataset.avatarMounted = '1';
 
   const topbarAvatar = document.querySelector('.uc-avatar, .account-chip-avatar');
