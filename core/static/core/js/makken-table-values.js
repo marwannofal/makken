@@ -324,3 +324,39 @@
   scan();
   observer.observe(document.body, {subtree: true, childList: true, characterData: true});
 })();
+
+/* === GLOBAL PERCENTAGE PILL BADGES (>=50% GREEN, <50% RED) === */
+(function(){
+  const PCT_RE = /^(\d+(?:[.,]\d+)?)\s*[%٪]$/;
+  function enhancePercentages(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('table td').forEach(td => {
+      if (td.querySelector('.mk-pct-badge, input, select, textarea, button, a, progress')) return;
+      const raw = (td.textContent || '').trim();
+      const m = raw.match(PCT_RE);
+      if (!m) return;
+      const val = parseFloat(m[1].replace(',', '.'));
+      if (Number.isNaN(val)) return;
+      const span = document.createElement('span');
+      span.className = 'mk-pct-badge ' + (val >= 50 ? 'mk-pct-high' : 'mk-pct-low');
+      const bdi = document.createElement('bdi');
+      bdi.textContent = raw;
+      span.appendChild(bdi);
+      td.textContent = '';
+      td.appendChild(span);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => enhancePercentages(document));
+  } else {
+    enhancePercentages(document);
+  }
+  const obs = new MutationObserver(muts => {
+    for (const mut of muts) {
+      mut.addedNodes.forEach(node => {
+        if (node.nodeType === 1) enhancePercentages(node);
+      });
+    }
+  });
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+})();
