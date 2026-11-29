@@ -258,7 +258,7 @@ label {
   content: "";
   width: 5px;
   height: 10px;
-  border: solid #092633;
+  border: solid #ffffff;
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg) scale(0);
 }
