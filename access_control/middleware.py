@@ -22,7 +22,7 @@ class AccessBoundaryMiddleware(MiddlewareMixin):
                     from django.http import JsonResponse
                     return JsonResponse({'error':'يجب تغيير كلمة المرور قبل متابعة استخدام المنصة.','redirect':'/profile/password/'},status=403)
                 return redirect('/profile/password/')
-        if route in SELF_ROUTES:return None
+        if route in SELF_ROUTES or request.path == '/profile/password/':return None
         if request.resolver_match.namespace=='admin' or getattr(view_func,'_access_superuser',False):
             return None if policy.superuser else denied(request,'هذه الصفحة متاحة لمدير النظام الأعلى فقط.')
         if route in {'makken_home','home'} and not policy.can('home'):
