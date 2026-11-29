@@ -2,8 +2,8 @@
 {% load static %}
 {% block title %}الملف الشخصي | مكّن{% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'accounts/profile/profile.css' %}?v=20261129-av1">
-  <script src="{% static 'accounts/profile/profile.js' %}?v=20261129-av1" defer></script>
+  <link rel="stylesheet" href="{% static 'accounts/profile/profile.css' %}?v=20261129-av2">
+  <script src="{% static 'accounts/profile/profile.js' %}?v=20261129-av2" defer></script>
 {% endblock %}
 {% block content %}
   <div class="mk-prof-shell">
@@ -44,7 +44,7 @@
 
       <div class="mk-prof-avatar-section">
         <div class="mk-prof-avatar-circle" aria-hidden="true">
-          <span class="mk-prof-avatar-initial">{{ avatar_initial }}</span>
+          <span class="mk-prof-avatar-initial" data-profile-avatar>{{ avatar_initial }}</span>
         </div>
         <div class="mk-prof-avatar-meta">
           <h2><bdi>{{ profile_user.get_full_name|default:profile_user.get_username }}</bdi></h2>
