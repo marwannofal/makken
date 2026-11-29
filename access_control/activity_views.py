@@ -60,7 +60,11 @@ def activity(request):
             events = events.filter(created_at__gte=data['bound_from'])
         if data.get('bound_to'):
             events = events.filter(created_at__lt=data['bound_to'])
+        show_views = (request.GET.get('show_views') == '1') or (data.get('action') == 'view')
+        if not show_views:
+            events = events.exclude(action='view')
     else:
+        show_views = (request.GET.get('show_views') == '1')
         events = events.none()
     if not valid and getattr(request, '_makken_export_internal', False):
         # A malformed filter must never silently export an unfiltered report.
@@ -71,10 +75,21 @@ def activity(request):
     for key in ['page','_mk_export','_mk_table']:
         params.pop(key, None)
     params['until'] = str(maximum)
+    toggle_params = request.GET.copy()
+    for key in ['page','until','_mk_export','_mk_table']:
+        toggle_params.pop(key, None)
+    if show_views:
+        toggle_params.pop('show_views', None)
+        if toggle_params.get('action') == 'view':
+            toggle_params.pop('action', None)
+    else:
+        toggle_params['show_views'] = '1'
     response = add_login_headers(render(request, 'access_control/activity.html', {
         **base(request), 'form':form, 'rows':[decorate_event(e) for e in page],
         'page_obj':page, 'pagination_query':params.urlencode(), 'watermark':maximum,
         'filter_error':not valid,
+        'show_views':show_views,
+        'toggle_views_query':toggle_params.urlencode(),
     }))
     response['X-Makken-Activity-Until'] = str(maximum)
     return response

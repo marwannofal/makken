@@ -202,3 +202,5 @@
     padding:20px 14px
   }
 }
+
+.activity-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
