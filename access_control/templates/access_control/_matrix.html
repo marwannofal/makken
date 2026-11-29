@@ -22,6 +22,8 @@
       {{ label }}</button>
     {% endfor %}
     <button type="button" class="button button-secondary" data-ac-clear>مسح الاختيارات</button>
+    <button type="button" class="button button-secondary" data-ac-expand-all>فتح جميع الأقسام</button>
+    <button type="button" class="button button-secondary" data-ac-collapse-all>طي جميع الأقسام</button>
   </div>
   <div class="ac-bulk-toast" data-ac-bulk-toast role="status" aria-live="polite" hidden>
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
@@ -46,9 +48,9 @@
       <tbody>
         {% for row in matrix_rows %}
           {% if row.is_group_start %}
-            <tr class="ac-group-row"><th colspan="{{ operations|length|add:2 }}" scope="colgroup">{{ row.group }}</th></tr>
+            <tr class="ac-group-row"><th colspan="{{ operations|length|add:2 }}" scope="colgroup"><button type="button" class="ac-group-toggle-btn" data-ac-group-toggle="{{ row.group }}" aria-expanded="true"><svg class="ac-group-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6"/></svg><span>{{ row.group }}</span><span class="ac-group-count" data-ac-group-count></span></button></th></tr>
           {% endif %}
-          <tr data-ac-module="{{ row.module.key }}">
+          <tr data-ac-module="{{ row.module.key }}" data-ac-group="{{ row.group }}">
             <th scope="row">{{ row.module.title }}</th>
             <td><span class="ac-group-pill">{{ row.group }}</span></td>
             {% for cell in row.cells %}

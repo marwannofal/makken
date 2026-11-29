@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'core/css/makken-home.css' %}?v=20261129-b3">
+  <link rel="stylesheet" href="{% static 'core/css/makken-home.css' %}?v=20261129-grp1">
   <script src="{% static 'core/js/makken-home.js' %}?v=20261126-acct2" defer></script>
   {% block extra_head %}{% endblock %}
   <!-- BEGIN MAKKEN SIDEBAR MANAGEMENT -->
@@ -65,32 +65,37 @@
         </div>
         {% user_avatar_url as topbar_avatar_url %}
           <div class="topbar-actions">
-          <div class="mk-topbar-clock-pill" aria-label="الوقت والتاريخ"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="account-chip-clock" data-makken-clock></span></div>
-          <div class="account-menu" data-account-menu>
-            <button type="button" class="account-chip account-chip-trigger" aria-expanded="false" aria-haspopup="menu" data-account-menu-trigger>
-              <span class="account-chip-avatar" aria-hidden="true">{{ avatar_initial }}</span>
-              <span class="account-chip-name">مرحبًا، <bdi>{{ display_name }}</bdi></span>
-              
-              <svg class="account-chip-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="account-dropdown" role="menu" hidden data-account-menu-panel>
-              <div class="account-dropdown-head">
-                <strong><bdi>{{ request.user.get_full_name|default:display_name }}</bdi></strong>
-                <span><bdi>{{ request.user.email|default:request.user.get_username }}</bdi></span>
+          <div class="uc-wrap account-menu" data-account-menu>
+            <div class="uc-bar">
+              <div class="uc-clock" aria-label="الوقت والتاريخ">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span class="account-chip-clock" data-makken-clock></span>
               </div>
-              <a class="account-dropdown-item" role="menuitem" href="{% url 'accounts:profile' %}">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>
+              <span class="uc-sep account-chip-sep" aria-hidden="true"></span>
+              <button type="button" class="uc-btn account-chip account-chip-trigger" aria-expanded="false" aria-haspopup="menu" data-account-menu-trigger>
+                <span class="uc-avatar account-chip-avatar" aria-hidden="true">{% if request.user.makken_profile.avatar %}<img src="{{ request.user.makken_profile.avatar.url }}" alt="" class="uc-avatar-img">{% else %}{{ request.user.first_name|default:display_name|default:request.user.username|slice:":1"|upper }}{% endif %}<span class="uc-dot"></span></span>
+                <span class="account-chip-name">مرحبًا، <bdi>{{ request.user.first_name|default:display_name|default:request.user.username }}</bdi></span>
+                <svg class="uc-chevron account-chip-chevron" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="uc-menu account-dropdown" role="menu" hidden data-account-menu-panel>
+              <div class="uc-head account-dropdown-head">
+                <strong><bdi>{{ request.user.get_full_name|default:display_name|default:request.user.username }}</bdi></strong>
+                <span><bdi>{{ request.user.email|default:"" }}</bdi></span>
+              </div>
+              <a class="uc-item account-dropdown-item" role="menuitem" href="{% url 'accounts:profile' %}">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="8" r="4"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>
                 <span>الملف الشخصي</span>
               </a>
-              <a class="account-dropdown-item" role="menuitem" href="{% url 'accounts:profile_password' %}">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <a class="uc-item account-dropdown-item" role="menuitem" href="{% url 'accounts:password_change' %}">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                 <span>تغيير كلمة المرور</span>
               </a>
-              <div class="account-dropdown-sep" role="separator"></div>
+              <div class="uc-divider account-dropdown-sep" role="separator"></div>
               <form method="post" action="{% url 'accounts:logout' %}" class="account-dropdown-logout-form">
                 {% csrf_token %}
-                <button type="submit" class="account-dropdown-item is-danger" role="menuitem">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-logout"></use></svg>
+                <button type="submit" class="uc-item is-danger account-dropdown-item" role="menuitem">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><use href="#icon-logout"></use></svg>
                   <span>تسجيل الخروج</span>
                 </button>
               </form>

@@ -79,3 +79,38 @@
   document.addEventListener('invalid',event=>{const field=event.target;if(!field.closest('.ac-workspace')||!field.setCustomValidity||field.validity.customError)return;field.setCustomValidity(field.validity.valueMissing?'هذا الحقل مطلوب.':field.validity.typeMismatch?'أدخل قيمة صحيحة لهذا الحقل.':'راجع قيمة هذا الحقل.');},true);
   document.addEventListener('input',event=>{if(event.target.closest('.ac-workspace')&&event.target.setCustomValidity)event.target.setCustomValidity('');},true);
 })();
+
+/* === COLLAPSIBLE PERMISSIONS MATRIX GROUPS === */
+(function(){
+  const matrix = document.querySelector('[data-ac-matrix]');
+  if (!matrix) return;
+  const toggles = Array.from(matrix.querySelectorAll('[data-ac-group-toggle]'));
+  const rowsByGroup = new Map();
+  matrix.querySelectorAll('tr[data-ac-group]').forEach(row => {
+    const g = row.dataset.acGroup || '';
+    if (!rowsByGroup.has(g)) rowsByGroup.set(g, []);
+    rowsByGroup.get(g).push(row);
+  });
+  function setGroupState(btn, expanded) {
+    const g = btn.dataset.acGroupToggle || '';
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.closest('tr')?.classList.toggle('is-collapsed', !expanded);
+    (rowsByGroup.get(g) || []).forEach(r => { r.hidden = !expanded; });
+  }
+  toggles.forEach(btn => {
+    const g = btn.dataset.acGroupToggle || '';
+    const countEl = btn.querySelector('[data-ac-group-count]');
+    const count = (rowsByGroup.get(g) || []).length;
+    if (countEl) countEl.textContent = count + ' صفحة';
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      setGroupState(btn, !expanded);
+    });
+  });
+  document.querySelector('[data-ac-expand-all]')?.addEventListener('click', () => {
+    toggles.forEach(btn => setGroupState(btn, true));
+  });
+  document.querySelector('[data-ac-collapse-all]')?.addEventListener('click', () => {
+    toggles.forEach(btn => setGroupState(btn, false));
+  });
+})();
