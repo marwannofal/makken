@@ -327,3 +327,75 @@ def profile_password(request):
     if remaining:
         response['Retry-After'] = str(remaining)
     return add_login_headers(response)
+
+
+@login_required(login_url='accounts:login')
+@require_http_methods(['POST'])
+def profile_avatar(request):
+    from io import BytesIO
+    from pathlib import Path as _Path
+    import uuid as _uuid
+    from django.core.files.base import ContentFile
+    from django.http import JsonResponse
+
+    user = request.user
+    with transaction.atomic():
+        info, _ = UserProfile.objects.select_for_update().get_or_create(user=user)
+        if request.POST.get('remove') == '1':
+            if info.avatar:
+                try:
+                    info.avatar.delete(save=False)
+                except Exception:
+                    pass
+            info.avatar = None
+            info.version += 1
+            info.save(update_fields=['avatar', 'version', 'updated_at'])
+            return JsonResponse({'ok': True, 'url': ''})
+
+        uploaded = request.FILES.get('avatar')
+        if not uploaded:
+            return JsonResponse({'ok': False, 'error': 'اختر صورة صالحة أولًا.'}, status=400)
+        if uploaded.size > 5 * 1024 * 1024:
+            return JsonResponse({'ok': False, 'error': 'الحد الأقصى لحجم الصورة الشخصية هو 5 ميجابايت.'}, status=400)
+        ext = _Path(uploaded.name or '').suffix.lower()
+        if ext not in {'.jpg', '.jpeg', '.png', '.webp'}:
+            return JsonResponse({'ok': False, 'error': 'يُسمح فقط بصور PNG أو JPG أو WEBP.'}, status=400)
+
+        raw_bytes = uploaded.read()
+        out_bytes = raw_bytes
+        out_ext = ext
+        try:
+            from PIL import Image, ImageOps
+            img = Image.open(BytesIO(raw_bytes))
+            img = ImageOps.exif_transpose(img)
+            if img.mode not in ('RGB', 'RGBA'):
+                img = img.convert('RGB')
+            elif img.mode == 'RGBA':
+                bg = Image.new('RGB', img.size, (255, 255, 255))
+                bg.paste(img, mask=img.split()[3])
+                img = bg
+            w, h = img.size
+            side = min(w, h)
+            left = (w - side) // 2
+            top = (h - side) // 2
+            img = img.crop((left, top, left + side, top + side)).resize((400, 400), Image.Resampling.LANCZOS)
+            buf = BytesIO()
+            img.save(buf, format='JPEG', quality=88, optimize=True)
+            out_bytes = buf.getvalue()
+            out_ext = '.jpg'
+        except ImportError:
+            pass
+        except Exception:
+            return JsonResponse({'ok': False, 'error': 'تعذّر قراءة ملف الصورة. جرّب صورة أخرى.'}, status=400)
+
+        old_name = info.avatar.name if info.avatar else ''
+        filename = f"avatar_{user.pk}_{_uuid.uuid4().hex[:10]}{out_ext}"
+        info.avatar.save(filename, ContentFile(out_bytes), save=False)
+        info.version += 1
+        info.save(update_fields=['avatar', 'version', 'updated_at'])
+        if old_name and old_name != info.avatar.name:
+            try:
+                info.avatar.storage.delete(old_name)
+            except Exception:
+                pass
+        return JsonResponse({'ok': True, 'url': info.avatar.url})
