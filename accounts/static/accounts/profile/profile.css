@@ -463,3 +463,99 @@
   font-size: 15px;
   font-weight: 700;
 }
+
+/* === PROFILE PHOTO UPLOADER === */
+.mk-av-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+}
+.mk-av-circle {
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px;
+  min-height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 61, 87, .14);
+}
+.mk-av-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mk-av-file-input {
+  display: none;
+}
+.mk-av-cam-btn {
+  position: absolute;
+  top: 50px;
+  inset-inline-start: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #005477;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 61, 87, .22);
+  transition: background .15s ease, transform .15s ease;
+}
+.mk-av-cam-btn:hover {
+  background: #003d57;
+  transform: scale(1.06);
+}
+.mk-av-cam-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mk-av-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.mk-av-action-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fbfd;
+  color: #005477;
+  border-radius: 999px;
+  padding: .2rem .62rem;
+  font-family: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.mk-av-action-btn:hover {
+  background: #ebf4f8;
+  border-color: #94c5dc;
+}
+.mk-av-action-btn.is-danger {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.mk-av-action-btn.is-danger:hover {
+  background: #fee2e2;
+}
+.mk-av-status {
+  font-size: .76rem;
+  font-weight: 600;
+  min-height: 1.1em;
+}
+.mk-av-status.is-ok { color: #15803d; }
+.mk-av-status.is-error { color: #b91c1c; }
