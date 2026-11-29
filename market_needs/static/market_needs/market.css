@@ -1939,3 +1939,55 @@ details.market-card-fold[open] .market-fold-closed-label {
   color: #0e4a69;
   line-height: 1.6;
 }
+
+
+/* === Batch 1: Colored status words in upgrade banner & Matching criteria pills === */
+.mk-inline-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  vertical-align: middle;
+  margin-inline: 2px;
+}
+.mk-inline-state.is-capability {
+  background: #dc2626;
+  color: #ffffff;
+}
+.mk-inline-state.is-care {
+  background: #0d8a68;
+  color: #ffffff;
+}
+.mk-match-criteria-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.mk-match-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.mk-match-pill.is-sector {
+  background: #eaf4fb;
+  color: #004f75;
+  border: 1px solid #c5dfef;
+}
+.mk-match-pill.is-spec {
+  background: #eaf8f3;
+  color: #0a664d;
+  border: 1px solid #bce6d7;
+}
+.mk-match-pill.is-region {
+  background: #fdf8eb;
+  color: #8f5e0c;
+  border: 1px solid #eedcb0;
+}

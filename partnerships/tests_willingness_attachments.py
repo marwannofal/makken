@@ -49,7 +49,7 @@ class WillingnessAttachmentTests(TestCase):
         values={
             'action':'confirm',
             'token':token or self.transition_preview(),
-            'agreement_type':agreement,
+            'agreement_type':agreement, 'details-signed_on':'2026-01-10', 'details-starts_on':'2026-01-15', 'details-duration_months':'12', 'details-renewal_rule':'automatic', 'details-partnership_status':str(__import__('agreement_clauses.models', fromlist=['AgreementOption']).AgreementOption.objects.filter(kind='status').first().pk),
             'clauses_json':json.dumps([{'clause_id':self.clause.pk,'responsibility':'institution'}]),
             'work-title':'متابعة تفعيل الشراكة',
             'work-assignees':[str(self.user.pk)],

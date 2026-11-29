@@ -9,7 +9,7 @@ from partnerships.willingness import ACCEPTED_TYPES, safe_filename
 
 
 def validate_support_attachment(upload):
-    limit = getattr(settings, "MAKKEN_SUPPORT_MAX_FILE_SIZE", 100 * 1024 * 1024)
+    limit = getattr(settings, "MAKKEN_SUPPORT_MAX_FILE_SIZE", 20 * 1024 * 1024)
     suffix = Path(upload.name).suffix.lower()
     if not upload.size or upload.size > limit:
         raise forms.ValidationError(f"حجم المرفق يجب أن يكون أكبر من صفر وبحد أقصى {limit // (1024 * 1024)} MiB.")

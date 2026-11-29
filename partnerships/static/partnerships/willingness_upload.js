@@ -41,8 +41,8 @@
     error.textContent='';panel.hidden=true;form.querySelector('#attachments-errors').replaceChildren();
     const added=[...input.files];
     for(const file of added) {
-      if(!/\.(pdf|png|jpe?g)$/i.test(file.name) || !file.size || file.size>100*1024*1024) {
-        error.textContent='اختر ملفات PDF أو PNG أو JPG أو JPEG غير فارغة، حتى 100 MB لكل ملف.';
+      if(!/\.(pdf|png|jpe?g)$/i.test(file.name) || !file.size || file.size>20*1024*1024) {
+        error.textContent='اختر ملفات PDF أو PNG أو JPG أو JPEG غير فارغة، حتى 20 MB لكل ملف.';
         updateFiles();return;
       }
     }

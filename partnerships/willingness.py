@@ -16,7 +16,8 @@ from accounts.security import add_login_headers
 from .attachment_storage import willingness_storage
 from .models import PartnershipType, PreliminaryAgreementType, WillingnessAttachment
 
-MAX_FILE_SIZE = 100 * 1024 * 1024
+from django.conf import settings as _dj_settings
+MAX_FILE_SIZE = getattr(_dj_settings, 'MAX_ATTACHMENT_SIZE_BYTES', 20 * 1024 * 1024)
 MAX_FILES = 20
 ACCEPTED_TYPES = {'.pdf':'application/pdf', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg'}
 
@@ -32,7 +33,7 @@ def validate_attachment(upload):
     if not upload or not getattr(upload, 'size', 0):
         raise forms.ValidationError('لا يمكن رفع ملف فارغ.')
     if upload.size > MAX_FILE_SIZE:
-        raise forms.ValidationError('الحد الأقصى لكل مرفق هو 100 MB.')
+        raise forms.ValidationError('الحد الأقصى لكل مرفق هو 20 MB.')
     suffix = Path(upload.name).suffix.lower()
     if suffix not in ACCEPTED_TYPES:
         raise forms.ValidationError('الملفات المسموحة هي PDF وPNG وJPG وJPEG فقط.')

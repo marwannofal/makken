@@ -256,7 +256,7 @@ def followup(request, pk):
     followup_form, selected_record, operation = None, None, ""
     followup_snapshot = ""
     selected_org = None
-    if request.method == "GET" and request.GET.get("operation") in {"notes", "approve", "reject", "allocate", "details"}:
+    if request.method == "GET" and request.GET.get("operation") in {"notes", "approve", "edit_approve", "reject", "allocate", "details"}:
         record_id = request.GET.get("record", "")
         org_id = request.GET.get("org", "")
         if record_id.isascii() and record_id.isdigit():
@@ -294,7 +294,7 @@ def followup(request, pk):
                 context["reopen_followup"] = operation != "details"
     if request.method == "POST":
         try:
-            payload = load_token(request, pk, {"add", "notes", "approve", "reject", "allocate", "approve_org", "reject_org"})
+            payload = load_token(request, pk, {"add", "notes", "approve", "edit_approve", "reject", "allocate", "approve_org", "reject_org"})
             operation = payload["operation"]
             followup_snapshot = request.POST.get("snapshot", "")
             if operation == "add":
@@ -313,7 +313,11 @@ def followup(request, pk):
                 selected_record = get_object_or_404(scoped(Sponsorship.objects.select_related("partnership"), request.user), need=need, pk=payload.get("record"))
                 services.followup(pk, payload["version"], payload["record"], payload["record_version"], operation, request.POST, request.FILES, request.user)
             messages.success(request, "تم حفظ المتابعة وتحديث حالة الدعم بنجاح.")
-            destination = reverse("market_needs:followup", args=[pk])
+            keep_q = request.GET.copy()
+            for drop_k in ("operation", "record", "org"):
+                keep_q.pop(drop_k, None)
+            qs_str = keep_q.urlencode()
+            destination = reverse("market_needs:followup", args=[pk]) + (f"?{qs_str}" if qs_str else "")
             if request.headers.get("X-Requested-With") == "XMLHttpRequest":
                 return add_login_headers(JsonResponse({"redirect": destination}))
             return add_login_headers(redirect(destination))
@@ -416,7 +420,7 @@ def followup(request, pk):
                    record_page=record_page, show_record_details=operation == "details" and selected_record is not None,
                    development_history=development_timeline(selected_record.partnership) if selected_record else [],
                    followup_snapshot=followup_snapshot,
-                   filter_query=params.urlencode(), upload_limit=getattr(settings, "MAKKEN_SUPPORT_MAX_FILE_SIZE", 100 * 1024 * 1024),
+                   filter_query=params.urlencode(), upload_limit=getattr(settings, "MAKKEN_SUPPORT_MAX_FILE_SIZE", 20 * 1024 * 1024),
                    upload_max_files=getattr(settings, "MAKKEN_SUPPORT_MAX_FILES", 20))
     return add_login_headers(render(request, "market_needs/followup.html", context, status=status))
 

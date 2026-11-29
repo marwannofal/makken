@@ -15,6 +15,15 @@
           <a class="row-action delete-action" href="?{{ filter_query }}&amp;{{ row.detail_param }}&amp;operation=reject" data-followup-open data-operation="reject" data-snapshot="{{ row.reject_token }}" data-name="{{ row.record.partnership.name }}" data-notes="{{ row.record.notes }}"><svg aria-hidden="true"><use href="#icon-close"/></svg><span>رفض</span></a>
         {% endallowed %}
       {% endallowed %}
+    {% elif row.record.status == 'approved' %}
+      {% allowed 'market_needs' 'edit' row.record %}
+        <a class="row-action" href="?{{ filter_query }}&amp;{{ row.detail_param }}&amp;operation=edit_approve" data-followup-open data-operation="edit_approve" data-dev-state="{{ row.record.partnership.development_state_id }}" data-allowed-lines="{{ row.allowed_lines }}" data-snapshot="{{ row.edit_approve_token }}" data-name="{{ row.record.partnership.name }}" data-notes="{{ row.record.notes }}" data-record-amount="{{ row.record.amount|money_raw }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 4 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15Z"/></svg><span>تعديل المساهمة</span></a>
+      {% endallowed %}
+      {% if row.record.unallocated_amount %}
+        {% allowed 'market_needs' 'edit' row.record %}
+          <a class="row-action" href="?{{ filter_query }}&amp;{{ row.detail_param }}&amp;operation=allocate" data-followup-open data-operation="allocate" data-snapshot="{{ row.allocate_token }}" data-name="{{ row.record.partnership.name }}" data-notes="{{ row.record.notes }}" data-record-amount="{{ row.record.amount|money_raw }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4M8 4v16M4 10h16M4 15h16"/></svg><span>توزيع دعم سابق</span></a>
+        {% endallowed %}
+      {% endif %}
     {% elif row.record.unallocated_amount %}
       {% allowed 'market_needs' 'edit' row.record %}
         <a class="row-action" href="?{{ filter_query }}&amp;{{ row.detail_param }}&amp;operation=allocate" data-followup-open data-operation="allocate" data-snapshot="{{ row.allocate_token }}" data-name="{{ row.record.partnership.name }}" data-notes="{{ row.record.notes }}" data-record-amount="{{ row.record.amount|money_raw }}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4M8 4v16M4 10h16M4 15h16"/></svg><span>توزيع دعم سابق</span></a>

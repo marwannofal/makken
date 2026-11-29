@@ -306,6 +306,57 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         self.assertNotEqual(wk.manager_id, self.user.pk)
 
 
+    def test_batch1_20mb_cap_filter_persistence_and_edit_approved_before_100(self):
+        from django.conf import settings
+        from partnerships.willingness import MAX_FILE_SIZE
+        self.assertEqual(settings.MAX_ATTACHMENT_SIZE_MB, 20)
+        self.assertEqual(MAX_FILE_SIZE, 20 * 1024 * 1024)
+
+        need = self.create_need()
+        org = self.organization("جهة تعديل مساهمة")
+        rec = self.attach(need, org)
+        # Approve 40% (40.00 of 100.00)
+        self.submit(need, rec, self.allocation_data(need, ["24.00", "16.00"], support_percent="40"))
+        need.refresh_from_db(); rec.refresh_from_db()
+        self.assertEqual(rec.amount, Decimal("40.00"))
+        self.assertEqual(need.status, "working")
+
+        # Edit approved contribution up to 70.00 without re-uploading attachments
+        services.followup(
+            need.pk, need.version, rec.pk, rec.version, "edit_approve",
+            {"entry_mode": "amount", "amount": "70.00", "notes": "تصحيح المبلغ"},
+            {}, self.user,
+        )
+        need.refresh_from_db(); rec.refresh_from_db()
+        self.assertEqual(rec.amount, Decimal("70.00"))
+        self.assertEqual(need.approved_support, Decimal("70.00"))
+
+        # Edit to 100.00 completes the card and locks further edits
+        services.followup(
+            need.pk, need.version, rec.pk, rec.version, "edit_approve",
+            {"entry_mode": "amount", "amount": "100.00", "notes": "اكتمال الدعم"},
+            {}, self.user,
+        )
+        need.refresh_from_db(); rec.refresh_from_db()
+        self.assertEqual(need.status, "complete")
+        with self.assertRaises(services.Conflict):
+            services.followup(
+                need.pk, need.version, rec.pk, rec.version, "edit_approve",
+                {"entry_mode": "amount", "amount": "90.00", "notes": "محاولة تعديل بعد الاكتمال"},
+                {}, self.user,
+            )
+
+        # Followup page renders match criteria pills and colored upgrade banner markup
+        need2 = self.create_need(title="بطاقة فحص فلاتر")
+        org2 = self.organization("جهة فحص", state="capability")
+        self.attach(need2, org2)
+        res = self.client.get(reverse("market_needs:followup", args=[need2.pk]) + "?states=capability&scopes=local")
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "mk-match-criteria-pills")
+        self.assertContains(res, "mk-inline-state is-capability")
+        self.assertContains(res, "mk-inline-state is-care")
+
+
 class FundingMigrationTests(MarketFixtures, TransactionTestCase):
     def setUp(self):
         pass  # Historical models are prepared after rolling back this migration.

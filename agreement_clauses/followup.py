@@ -24,7 +24,8 @@ from .workflow import WorkflowConflict, audit, token, touch_followup, validate_t
 
 FOLLOWUP_OPERATIONS = {'add_followup', 'save_followup_teams'}
 MAX_FILES = 5
-MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
+from django.conf import settings as _ac_settings
+MAX_EVIDENCE_BYTES = getattr(_ac_settings, 'MAX_ATTACHMENT_SIZE_BYTES', 20 * 1024 * 1024)
 
 
 class EvidenceField(forms.FileField):

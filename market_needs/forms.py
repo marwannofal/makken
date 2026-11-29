@@ -247,7 +247,7 @@ class FollowupForm(forms.Form):
         if need is not None:
             from .funding import expense_funding
             self.allocation_lines = expense_funding(need)
-            if operation == "approve" and record is not None:
+            if operation in {"approve", "edit_approve"} and record is not None:
                 from .matching import matching_offerings
                 self.allowed_shapes = set(matching_offerings(need).filter(partnership_id=record.partnership_id).values_list("sponsorship_shape_id", flat=True))
             for line in self.allocation_lines:
@@ -275,11 +275,11 @@ class FollowupForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if self.operation != "approve" and data.get("attachments"):
+        if self.operation not in {"approve", "edit_approve"} and data.get("attachments"):
             self.add_error("attachments", "تُرفق مستندات الدعم عند الاعتماد فقط.")
         if self.operation == "approve" and not data.get("attachments"):
             self.add_error("attachments", "يجب إرفاق مستند داعم واحد على الأقل عند الاعتماد.")
-        if self.operation not in {"approve", "allocate"}:
+        if self.operation not in {"approve", "edit_approve", "allocate"}:
             return data
         if self.operation == "allocate":
             amount = self.record.amount if self.record else None
@@ -316,7 +316,7 @@ class FollowupForm(forms.Form):
             for line in self.allocation_lines:
                 value = data.get(line.allocation_field_name)
                 if value is not None:
-                    if self.operation == "approve" and self.allowed_shapes is not None and line.sponsorship_shape_id not in self.allowed_shapes:
+                    if self.operation in {"approve", "edit_approve"} and self.allowed_shapes is not None and line.sponsorship_shape_id not in self.allowed_shapes:
                         self.add_error(line.allocation_field_name, "شكل رعاية هذه الجهة لا يغطي هذا البند.")
                     if value > line.remaining_amount:
                         self.add_error(line.allocation_field_name, "المبلغ يتجاوز المتبقي لهذا البند.")
@@ -325,10 +325,10 @@ class FollowupForm(forms.Form):
                 (self.data.get(line.allocation_field_name) or "").strip() != ""
                 for line in self.allocation_lines
             )
-            if self.operation in {"approve", "allocate"} and not has_manual_alloc and amount is not None and amount > 0 and not self.errors:
+            if self.operation in {"approve", "edit_approve", "allocate"} and not has_manual_alloc and amount is not None and amount > 0 and not self.errors:
                 allocations = _auto_allocate_lines(self.allocation_lines, amount, self.allowed_shapes)
             if not allocations or sum((value for _, value in allocations), Decimal("0")) != amount:
-                if self.operation in {"approve", "allocate"} and not has_manual_alloc:
+                if self.operation in {"approve", "edit_approve", "allocate"} and not has_manual_alloc:
                     self.add_error(None, "المبلغ المطلوب اعتماده يتجاوز المتبقي المتاح في بنود الصرف.")
                 else:
                     self.add_error(None, "وزّع مبلغ المساهمة كاملًا على بنود الصرف؛ يجب أن يساوي مجموع التوزيع مبلغ الدعم تمامًا.")

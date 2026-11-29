@@ -245,3 +245,8 @@ if 'access_control.activity_middleware.ActivityMiddleware' not in MIDDLEWARE:
 INSTALLED_APPS = [*INSTALLED_APPS, 'makken_mail', 'agreement_clauses', 'flex_analytics']
 MAKKEN_MAIL_BASE_URL = os.environ.get('MAKKEN_MAIL_BASE_URL', 'https://makken.menatech.edu.jo')
 MAKKEN_MAIL_ENCRYPTION_KEY = os.environ.get('MAKKEN_MAIL_ENCRYPTION_KEY', '')
+
+# Centralized attachment upload cap (20 MB)
+MAX_ATTACHMENT_SIZE_MB = 20
+MAX_ATTACHMENT_SIZE_BYTES = MAX_ATTACHMENT_SIZE_MB * 1024 * 1024
+MAKKEN_SUPPORT_MAX_FILE_SIZE = MAX_ATTACHMENT_SIZE_BYTES

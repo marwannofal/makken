@@ -290,7 +290,7 @@ def service_operation(module,operation):
             elif operation=='add_candidates':needed=['create']
             elif operation=='followup':
                 action=values.get('operation')
-                if action not in {'notes','approve','reject','allocate'}:raise PermissionDenied
+                if action not in {'notes','approve','edit_approve','reject','allocate'}:raise PermissionDenied
                 needed=['edit',*(['change_status'] if action in {'approve','reject'} else [])]
             else:raise PermissionDenied
             from .regions import regional_transaction, guard_service

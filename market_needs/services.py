@@ -181,9 +181,9 @@ def followup(pk, version, sponsorship_id, record_version, operation, data, files
             record = Sponsorship.objects.select_for_update().filter(pk=sponsorship_id, need=need).first()
             if not record or record.version != record_version:
                 raise Conflict("تغيّر سجل الرعاية أو نُفذ الطلب مسبقًا. أعد فتحه.")
-            if record.status == SponsorshipStatus.REJECTED or (operation not in {"notes", "allocate"} and record.status != SponsorshipStatus.NEW):
+            if record.status == SponsorshipStatus.REJECTED or (operation not in {"notes", "allocate", "edit_approve"} and record.status != SponsorshipStatus.NEW) or (operation == "edit_approve" and record.status != SponsorshipStatus.APPROVED):
                 raise Conflict("القرار نهائي لهذا السجل؛ لا يمكن تكرار الاعتماد أو التراجع عن الرفض.")
-            if operation not in {"notes", "approve", "reject", "allocate"}:
+            if operation not in {"notes", "approve", "reject", "allocate", "edit_approve"}:
                 raise Conflict("عملية غير متاحة.")
             if operation == "allocate" and (record.status != SponsorshipStatus.APPROVED or record.allocations.exists()):
                 raise Conflict("التوزيع الاستكمالي متاح للمساهمات المعتمدة القديمة غير الموزّعة فقط.")
@@ -191,9 +191,12 @@ def followup(pk, version, sponsorship_id, record_version, operation, data, files
                 raise Conflict("فعّل البطاقة قبل متابعة الرعاية.")
             if need.status == NeedStatus.COMPLETE:
                 raise Conflict("بطاقة الحاجة مكتملة الدعم؛ تم إيقاف التعديل في محرك الرعاة.")
+            if operation == "edit_approve":
+                record.allocations.all().delete()
             form = FollowupForm(data, files, operation=operation, need=need, record=record)
             valid = form.is_valid()
-            if operation == "approve" and form.cleaned_data.get("amount") is not None and form.cleaned_data["amount"] > need.remaining:
+            max_allowed = (need.remaining + (record.amount or Decimal("0.00"))) if operation == "edit_approve" else need.remaining
+            if operation in {"approve", "edit_approve"} and form.cleaned_data.get("amount") is not None and form.cleaned_data["amount"] > max_allowed:
                 raise Conflict("المساهمة تتجاوز المبلغ المتبقي. حدّث الصفحة وراجع إجمالي الدعم.")
             if not valid:
                 raise InvalidForm(form)
@@ -259,6 +262,19 @@ def followup(pk, version, sponsorship_id, record_version, operation, data, files
                                 )
                                 wk.assignees.add(actor)
                     audit(need, actor, "انتقال الجهة إلى رعاية", {"organization": organization.name, "state": previous}, {"organization": organization.name, "state": DevelopmentState.CARE, "entered_at": entered.isoformat()}, record)
+            elif operation == "edit_approve":
+                max_allowed = need.remaining + (record.amount or Decimal("0.00"))
+                if clean["amount"] > max_allowed:
+                    raise Conflict("المساهمة تتجاوز المبلغ المتبقي. حدّث الصفحة وراجع إجمالي الدعم.")
+                record.amount = clean["amount"]
+                from levels.models import Level
+                from .funding import level_key
+                level = Level.objects.select_for_update().filter(funding_key=level_key(record.amount, need.total_cost)).first()
+                if level is None:
+                    raise Conflict("مستوى الرعاية التلقائي غير معرّف. طبّق ترحيلات المستويات أولًا.")
+                record.level = level
+                record.level_name = level.name
+                previous_state = organization.development_state_id
             elif operation == "reject":
                 record.status = SponsorshipStatus.REJECTED
                 record.rejection_reason = clean["rejection_reason"].strip()
@@ -267,12 +283,12 @@ def followup(pk, version, sponsorship_id, record_version, operation, data, files
             record.updated_by = actor
             record.updated_at = timezone.now()
             record.save()
-            if operation in {"approve", "allocate"}:
+            if operation in {"approve", "edit_approve", "allocate"}:
                 SponsorshipAllocation.objects.bulk_create([
                     SponsorshipAllocation(sponsorship=record, expense_line=line, amount=value)
                     for line, value in clean["allocations"]
                 ])
-            if operation == "approve":
+            if operation in {"approve", "edit_approve"}:
                 storage = willingness_storage()
                 for upload in clean["attachments"]:
                     name = "market-support/" + uuid.uuid4().hex + Path(upload.name).suffix.lower()
@@ -291,7 +307,7 @@ def followup(pk, version, sponsorship_id, record_version, operation, data, files
                         if w_actual != w_name:
                             saved_paths.append(w_actual)
                         WillingnessAttachment.objects.create(partnership=organization, file=w_actual, original_name=safe_filename(upload.name), size=upload.size, content_type=upload.verified_content_type, uploaded_by=actor)
-            audit(need, actor, {"notes": "تسجيل نتيجة التواصل", "approve": "اعتماد مساهمة", "reject": "رفض جهة مرشحة", "allocate": "توزيع مساهمة سابقة على بنود الصرف"}[operation], before, {**sponsor_data(record), "attachments": [safe_filename(u.name) for u in clean["attachments"]]}, record)
+            audit(need, actor, {"notes": "تسجيل نتيجة التواصل", "approve": "اعتماد مساهمة", "edit_approve": "تعديل مبلغ المساهمة المعتمدة", "reject": "رفض جهة مرشحة", "allocate": "توزيع مساهمة سابقة على بنود الصرف"}[operation], before, {**sponsor_data(record), "attachments": [safe_filename(u.name) for u in clean["attachments"]]}, record)
             recompute(need, actor)
             return need
     except Exception:

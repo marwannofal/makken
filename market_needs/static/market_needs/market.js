@@ -169,9 +169,9 @@
   function fileList(){const root=$('[data-upload-files]');if(!root)return;root.replaceChildren();uploads.forEach((file,i)=>{const row=make('div'),label=make('span','',file.name),size=make('small','',formatter.format(file.size/1048576)+' MiB'),remove=make('button','','إزالة');remove.type='button';remove.setAttribute('aria-label','إزالة '+file.name);label.append(size);remove.addEventListener('click',()=>{uploads.splice(i,1);fileList();});row.append(label,remove);root.append(row);});}
   function syncFunding(validate=false, source='percent'){
     if(!followup)return true;
-    const op=followup.dataset.operation, active=op==='approve'||op==='allocate';if(!active)return true;
+    const op=followup.dataset.operation, isEditApp=op==='edit_approve', active=op==='approve'||isEditApp||op==='allocate';if(!active)return true;
     const total=cents(followup.dataset.totalCost)||0n;
-    const remainingBase=total-(cents(followup.dataset.approvedSupport)||0n);
+    const recCents=cents(followup.dataset.recordAmount)||0n; const remainingBase=(total-(cents(followup.dataset.approvedSupport)||0n))+(isEditApp?recCents:0n);
     const modeInput=$('input[name="entry_mode"]',followup);
     let contribution=null;
     if(op==='allocate'){
@@ -202,30 +202,31 @@
       const attErr=$('#error-attachments',followup);
       if(attErr)attErr.textContent='يجب إرفاق مستند داعم واحد على الأقل عند الاعتماد.';
     }
-    const remainingTotal=total-(cents(followup.dataset.approvedSupport)||0n);
-    const fitsRemaining=op!=='approve'||(contribution!==null&&contribution<=remainingTotal);
+    const remainingTotal=remainingBase;
+    const fitsRemaining=(op!=='approve'&&!isEditApp)||(contribution!==null&&contribution<=remainingTotal);
     const allocOk=true;
     const result=hasEvidence&&contribution!==null&&contribution>0n&&fitsRemaining&&allocOk;
     if(validate&&!result)$('[data-followup-error]').textContent=!hasEvidence?'يجب إرفاق مستند داعم واحد على الأقل عند الاعتماد.':!fitsRemaining?'قيمة الدعم المعتمد تتجاوز المبلغ المتبقي للحاجة.':op==='approve'?'أدخل نسبة دعم صحيحة أكبر من 0% ولا تتجاوز المتبقي.':'راجع نسبة الدعم وتوزيع المساهمة؛ المجموع يجب أن يطابق مبلغ الدعم ولا يتجاوز المتبقي للبنود.';
     return result;
   }
   function configureFollowup(operation){
-    followup.dataset.operation=operation;const approve=operation==='approve',allocate=operation==='allocate',funding=approve||allocate,reject=operation==='reject';
-    $('[data-approval-fields]').hidden=!funding;const fs=$('[data-funding-summary]',followup);if(fs)fs.hidden=!funding;$('[data-allocation-fields]').hidden=true;$('[data-rejection-fields]').hidden=!reject;$('[data-evidence-fields]').hidden=!approve;
-    $('#id_amount').disabled=!funding;$('#id_amount').required=approve;$('#id_amount').readOnly=!approve;
-    $('#id_support_percent').disabled=!approve;$('#id_support_percent').required=approve;
+    followup.dataset.operation=operation;const approve=operation==='approve',editApp=operation==='edit_approve',canEditAmt=approve||editApp,allocate=operation==='allocate',funding=canEditAmt||allocate,reject=operation==='reject';
+    $('[data-approval-fields]').hidden=!funding;const fs=$('[data-funding-summary]',followup);if(fs)fs.hidden=!funding;$('[data-allocation-fields]').hidden=true;$('[data-rejection-fields]').hidden=!reject;$('[data-evidence-fields]').hidden=!canEditAmt; const reqMark=$('[data-evidence-fields] .required-mark',followup); if(reqMark)reqMark.hidden=editApp;
+    $('#id_amount').disabled=!funding;$('#id_amount').required=canEditAmt;$('#id_amount').readOnly=!canEditAmt;
+    $('#id_support_percent').disabled=!canEditAmt;$('#id_support_percent').required=canEditAmt;
     $('#id_support_percent').readOnly=false;
     const isCapPromo=approve&&followup.dataset.devState==='capability';
     const promoBox=$('[data-capability-promotion]',followup);if(promoBox)promoBox.hidden=!isCapPromo;
     const agrSel=$('#id_agreement_type',followup);if(agrSel){agrSel.disabled=!isCapPromo;agrSel.required=isCapPromo;controls.get(agrSel)?.update();}
     if(allocate){const total=cents(followup.dataset.totalCost),support=cents(followup.dataset.recordAmount);$('#id_support_percent').value=total&&support!==null?amount((support*10000n+total/2n)/total):'';}
-    $('#id_rejection_reason').disabled=!reject;$('#id_rejection_reason').required=reject;$('#id_attachments').disabled=!approve;
+    $('#id_rejection_reason').disabled=!reject;$('#id_rejection_reason').required=reject;$('#id_attachments').disabled=!canEditAmt;
     const allowed=(followup.dataset.allowedLines||'').split(',');$$('[data-allocation-input]',followup).forEach(input=>{input.disabled=true;});
-    $('#followup-dialog-title').textContent=approve?'اعتماد مساهمة الجهة':allocate?'توزيع مساهمة سابقة على بنود الصرف':reject?'تسجيل رفض الجهة':'تسجيل نتيجة التواصل';
-    $('[data-followup-submit]').textContent=approve?'حفظ واعتماد الدعم':allocate?'تأكيد توزيع الدعم السابق':reject?'حفظ الرفض':'حفظ المتابعة';syncFunding();
+    if(editApp){const recAmt=cents(followup.dataset.recordAmount);if(recAmt!==null&&recAmt>0n){$('#id_amount').value=amount(recAmt);const mi=$('input[name="entry_mode"]',followup);if(mi)mi.value='amount';}}
+    $('#followup-dialog-title').textContent=approve?'اعتماد مساهمة الجهة':editApp?'تعديل مساهمة الجهة':allocate?'توزيع مساهمة سابقة على بنود الصرف':reject?'تسجيل رفض الجهة':'تسجيل نتيجة التواصل';
+    $('[data-followup-submit]').textContent=approve?'حفظ واعتماد الدعم':editApp?'حفظ تعديل المساهمة':allocate?'تأكيد توزيع الدعم السابق':reject?'حفظ الرفض':'حفظ المتابعة';syncFunding(false,editApp?'amount':'percent');
   }
   $$('[data-followup-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const parentDetail=a.closest('dialog.market-record-detail');if(parentDetail&&parentDetail.open)parentDetail.close();followup.reset();uploads=[];fileList();$$('.field-error',followup).forEach(n=>n.textContent='');$('[data-upload-progress]').hidden=true;$('[name=snapshot]',followup).value=a.dataset.snapshot;$('[data-followup-name]').textContent=a.dataset.name;$('#id_notes').value=a.dataset.notes;followup.dataset.recordAmount=a.dataset.recordAmount||'';followup.dataset.allowedLines=a.dataset.allowedLines||'';followup.dataset.devState=a.dataset.devState||'';const mi=$('input[name="entry_mode"]',followup);if(mi)mi.value='percent';configureFollowup(a.dataset.operation);show(followupDialog);}));
-  if(followup){$('#id_support_percent').addEventListener('input',e=>{const el=e.target;let v=el.value.replace(/-/g,'').replace(/[^0-9.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');const num=parseFloat(v);if(!Number.isNaN(num)&&num>100)v='100';if(el.value!==v)el.value=v;syncFunding(false,'percent');});$('#id_amount').addEventListener('input',e=>{if(followup.dataset.operation!=='approve')return;const el=e.target;let v=el.value.replace(/-/g,'').replace(/[^0-9.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');const total=cents(followup.dataset.totalCost)||0n;const rem=total-(cents(followup.dataset.approvedSupport)||0n);const cur=cents(v);if(cur!==null&&rem>0n&&cur>rem)v=amount(rem);if(el.value!==v)el.value=v;syncFunding(false,'amount');});$$('[data-allocation-input]',followup).forEach(input=>input.addEventListener('input',()=>syncFunding()));configureFollowup(followup.dataset.operation||'notes');$('#id_attachments').addEventListener('change',e=>{const error=$('[data-followup-error]');error.textContent='';for(const file of e.target.files){if(!/\.(pdf|png|jpe?g)$/i.test(file.name)||!file.size||file.size>Number(followup.dataset.limit)){error.textContent='نوع ملف غير مسموح أو حجم يتجاوز الحد. راجع التعليمات.';continue;}if(uploads.length>=Number(followup.dataset.maxFiles)){error.textContent='تجاوزت العدد المسموح للمرفقات.';break;}if(!uploads.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))uploads.push(file);}e.target.value='';fileList();});followupDialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});}
+  if(followup){$('#id_support_percent').addEventListener('input',e=>{const el=e.target;let v=el.value.replace(/-/g,'').replace(/[^0-9.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');const num=parseFloat(v);if(!Number.isNaN(num)&&num>100)v='100';if(el.value!==v)el.value=v;syncFunding(false,'percent');});$('#id_amount').addEventListener('input',e=>{if(followup.dataset.operation!=='approve'&&followup.dataset.operation!=='edit_approve')return;const el=e.target;let v=el.value.replace(/-/g,'').replace(/[^0-9.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');const total=cents(followup.dataset.totalCost)||0n;const rem=(total-(cents(followup.dataset.approvedSupport)||0n))+(followup.dataset.operation==='edit_approve'?(cents(followup.dataset.recordAmount)||0n):0n);const cur=cents(v);if(cur!==null&&rem>0n&&cur>rem)v=amount(rem);if(el.value!==v)el.value=v;syncFunding(false,'amount');});$$('[data-allocation-input]',followup).forEach(input=>input.addEventListener('input',()=>syncFunding()));configureFollowup(followup.dataset.operation||'notes');$('#id_attachments').addEventListener('change',e=>{const error=$('[data-followup-error]');error.textContent='';for(const file of e.target.files){if(!/\.(pdf|png|jpe?g)$/i.test(file.name)||!file.size||file.size>Number(followup.dataset.limit)){error.textContent='نوع ملف غير مسموح أو حجم يتجاوز الحد. راجع التعليمات.';continue;}if(uploads.length>=Number(followup.dataset.maxFiles)){error.textContent='تجاوزت العدد المسموح للمرفقات.';break;}if(!uploads.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))uploads.push(file);}e.target.value='';fileList();});followupDialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});}
   function sendFollowup(form){
     const body=new FormData(form);body.delete('attachments');uploads.forEach(f=>body.append('attachments',f));const area=$('[data-upload-progress]'),bar=$('progress',area),status=$('[data-upload-status]'),error=$('[data-followup-error]');const xhr=new XMLHttpRequest();busy=true;area.hidden=false;bar.value=0;status.textContent=uploads.length?'جار رفع مستندات الدعم…':'جار التحقق والحفظ…';error.textContent='';$$('button,input,textarea,select',form).forEach(n=>n.disabled=true);
     function unlock(){busy=false;$$('button,input,textarea,select',form).forEach(n=>n.disabled=false);configureFollowup(form.dataset.operation);}
