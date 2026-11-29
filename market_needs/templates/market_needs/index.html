@@ -126,19 +126,41 @@
         <h2 id="market-detail-title">{{ detail.title }}</h2>
         {% include "market_needs/_card_details.html" with need=detail %}
         <h3>سجلات الرعاية</h3>
-        {% for record in detail.visible_sponsorships %}
-          <div class="market-sponsor-detail">
-            <strong>{{ record.partnership.name }}</strong> · <span class="market-status state-{{ record.status }}">{{ record.get_status_display }}</span>{% if record.status == 'approved' %} · {% include "market_needs/_money.html" with value=record.amount %}{% endif %}
-            <p class="muted">{{ record.notes }}
-            {% if record.rejection_reason %}
-              · سبب الرفض: {{ record.rejection_reason }}
-            {% endif %}
-            </p>
-            {% include "market_needs/_attachments.html" %}
+        {% if detail.visible_sponsorships %}
+          <div class="table-scroll" tabindex="0" aria-label="جدول سجلات الرعاية">
+            <table class="partnership-table market-sponsorships-table" data-no-export>
+              <caption class="visually-hidden">سجلات الرعاية المرتبطة ببطاقة الحاجة</caption>
+              <thead>
+                <tr>
+                  <th scope="col">اسم الجهة</th>
+                  <th scope="col">الحالة</th>
+                  <th scope="col">المبلغ المدفوع</th>
+                  <th scope="col">نسبة المساهمة</th>
+                  <th scope="col">مستوى الرعاية</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in detail.visible_sponsorships %}
+                  <tr>
+                    <th scope="row">
+                      <strong>{{ record.partnership.name }}</strong>
+                      {% if record.notes or record.rejection_reason %}
+                        <span class="market-sponsorship-sub">{{ record.notes }}{% if record.rejection_reason %}{% if record.notes %} · {% endif %}سبب الرفض: {{ record.rejection_reason }}{% endif %}</span>
+                      {% endif %}
+                      {% include "market_needs/_attachments.html" %}
+                    </th>
+                    <td><span class="market-status state-{{ record.status }}">{{ record.get_status_display }}</span></td>
+                    <td>{% if record.status == 'approved' %}{% include "market_needs/_money.html" with value=record.amount %}{% else %}—{% endif %}</td>
+                    <td>{% if record.status == 'approved' %}<bdi>{{ record.percent }}%</bdi>{% else %}—{% endif %}</td>
+                    <td>{% if record.status == 'approved' and record.level_name %}<span class="market-level">{{ record.level_name }}</span>{% else %}—{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
           </div>
-        {% empty %}
+        {% else %}
           <p class="muted">لم تُضف جهات مرشحة بعد.</p>
-        {% endfor %}
+        {% endif %}
         <div class="dialog-actions detail-dialog-actions">
           <button class="button button-secondary" type="button" data-open-history-dialog><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9ZM8 11h8m-8 4h5"/></svg><span>سجل التغييرات</span></button>
           <a class="button button-primary detail-close-btn" href="?{{ filter_query }}&amp;page={{ page_obj.number }}">إغلاق</a>

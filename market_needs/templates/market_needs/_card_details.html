@@ -51,6 +51,9 @@
     <dt>حالة الدعم</dt><dd><span class="market-status state-{{ need.status }}">{{ need.get_status_display }}</span></dd>
   </div>
   <div>
+    <dt>نوع الرعاية</dt><dd><span class="market-care-pill is-{{ need.arrangement_key }}">{{ need.arrangement }}</span></dd>
+  </div>
+  <div>
     <dt>حالة السجل</dt><dd>
     {% if need.is_active %}
       نشط

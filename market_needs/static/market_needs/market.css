@@ -1991,3 +1991,71 @@ details.market-card-fold[open] .market-fold-closed-label {
   color: #8f5e0c;
   border: 1px solid #eedcb0;
 }
+
+/* === BATCH 2: MARKET NEEDS FORM TYPOGRAPHY, LOCKED FIELDS & MODAL TABLES === */
+[data-need-editor] .mk-acc-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+[data-need-editor] .mk-acc-subtitle {
+  font-size: .92rem;
+  line-height: 1.55;
+}
+[data-need-editor] label,
+[data-need-editor] legend {
+  font-size: .97rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+[data-need-editor] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+[data-need-editor] select,
+[data-need-editor] textarea,
+[data-need-editor] .market-select-trigger,
+[data-need-editor] .market-select-search,
+[data-need-editor] .market-select-option {
+  font-size: .98rem;
+}
+[data-need-editor] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+[data-need-editor] select,
+[data-need-editor] .market-select-trigger {
+  min-height: 44px;
+}
+[data-need-editor] textarea {
+  min-height: 110px;
+  line-height: 1.65;
+}
+[data-need-editor] .market-edit-lines th,
+[data-need-editor] .market-edit-lines td,
+[data-need-editor] .market-edit-lines input,
+[data-need-editor] .market-edit-lines select {
+  font-size: .95rem;
+}
+[data-need-editor] input[readonly],
+[data-need-editor] input.is-locked-field,
+[data-need-editor] [data-market-locked="1"] + .market-select-shell .market-select-trigger,
+[data-need-editor] .market-select-trigger[aria-disabled="true"],
+[data-need-editor] .market-select-trigger.is-locked {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed;
+  opacity: .92;
+}
+.market-sponsorships-table td,
+.market-sponsorships-table th {
+  vertical-align: middle;
+}
+.market-sponsorship-sub {
+  display: block;
+  margin-top: .22rem;
+  font-size: .82rem;
+  color: #64748b;
+  font-weight: 400;
+}
+.market-summary-care {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .35rem;
+}

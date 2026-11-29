@@ -9,10 +9,10 @@
 {% block page_actions %}{% endblock %}
 {% block market_content %}
   <noscript><p class="feedback feedback-info">يتطلب إعداد بنود الصرف واستخدام القوائم القابلة للبحث تفعيل JavaScript.</p></noscript>
-  {% if need.approved_support %}
-    <p class="feedback feedback-info"><strong>توجد مساهمات معتمدة. يُحفظ الأساس المالي ومعايير المطابقة؛ يمكنك تعديل البيانات الوصفية وحالة التفعيل.</strong></p>
+  {% if need and need.status == 'working' or need and need.approved_support %}
+    <p class="feedback feedback-info"><strong>بطاقة الحاجة في حالة «جاري العمل تأمين رعاة» أو تحتوي على مساهمات معتمدة؛ تم قفل بنود الصرف والمبالغ والبرنامج ومعايير المطابقة (القطاع، التخصص، المناطق) حفاظًا على دقة الترشيحات، بينما يمكنك تعديل البيانات الوصفية وحالة التفعيل.</strong></p>
   {% endif %}
-  <form method="post" data-need-editor data-financial-locked="{% if need.approved_support %}1{% else %}0{% endif %}" data-market-confirm="راجع بيانات الحاجة وبنود الصرف والمجموع. هل تريد تأكيد حفظ البطاقة؟">
+  <form method="post" data-need-editor data-financial-locked="{% if need and need.status == 'working' or need and need.approved_support %}1{% else %}0{% endif %}" data-funded-locked="{% if need and need.approved_support %}1{% else %}0{% endif %}" data-market-confirm="راجع بيانات الحاجة وبنود الصرف والمجموع. هل تريد تأكيد حفظ البطاقة؟">
     {% csrf_token %}
     <input type="hidden" name="snapshot" value="{{ snapshot }}">{{ form.lines }}{{ form.dependencies_confirmed }}
     <details class="mk-accordion"{% if form.errors %} open{% endif %}>
@@ -104,7 +104,7 @@
               <div class="market-program-select-wrap">
                 {{ form.program }}
               </div>
-              {% if not need.approved_support %}
+              {% if not need or need.status != 'working' and not need.approved_support %}
                 {% if not need %}
                   {% allowed 'market_needs' 'create' %}
                     <button type="button" class="button button-secondary market-clear-program-btn" data-clear-program-wrap data-clear-program hidden>إزالة البرنامج</button>

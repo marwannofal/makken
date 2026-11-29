@@ -129,9 +129,9 @@
     syncClearProgramBtn();
     $('#id_beneficiaries').addEventListener('input',calculate);filterSpecs();renderLines(drafts,false);
     if(editor.dataset.financialLocked==='1'){
-      ['#id_sector','#id_specialization','#id_regions','#id_program'].forEach(id=>{const select=$(id);select.dataset.marketLocked='1';controls.get(select)?.update();});
-      $('#id_beneficiaries').readOnly=true;
-      $$('[data-expense]',tbody).forEach(row=>{$('[data-amount]',row).readOnly=true;const select=$('select',row);select.dataset.marketLocked='1';controls.get(select)?.update();});
+      ['#id_sector','#id_specialization','#id_regions','#id_program'].forEach(id=>{const select=$(id);if(select){select.dataset.marketLocked='1';controls.get(select)?.update();}});
+      if(editor.dataset.fundedLocked==='1'){$('#id_beneficiaries').readOnly=true;$('#id_beneficiaries').classList.add('is-locked-field');}
+      $$('[data-expense]',tbody).forEach(row=>{const amt=$('[data-amount]',row);if(amt){amt.readOnly=true;amt.classList.add('is-locked-field');}const select=$('select',row);if(select){select.dataset.marketLocked='1';controls.get(select)?.update();}});
     }
     editor.addEventListener('invalid',e=>{const acc=e.target.closest('details.mk-accordion');if(acc&&!acc.open)acc.open=true;},true);
     const dDays=$('#id_duration_days'),dMonths=$('#id_duration_months'),dYears=$('#id_duration_years'),durPreview=$('[data-duration-preview]',editor),durErr=$('[data-duration-error]',editor);

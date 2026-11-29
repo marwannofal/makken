@@ -97,13 +97,15 @@ def save_need(data, actor, pk=None, version=None, nonce=None):
     clean = form.cleaned_data
     ensure_allowed(need, "edit", clean["is_active"] == "1")
     before = card_data(need) if need else {}
-    if need and need.sponsorships.filter(status=SponsorshipStatus.APPROVED).exists():
-        protected = ("sector", "specialization", "program", "beneficiaries")
+    has_approved = bool(need and need.sponsorships.filter(status=SponsorshipStatus.APPROVED).exists())
+    is_working_locked = bool(need and (need.status == NeedStatus.WORKING or has_approved))
+    if is_working_locked:
+        protected = ("sector", "specialization", "program", "beneficiaries") if has_approved else ("sector", "specialization", "program")
         changed = any(getattr(need, name + "_id" if name in ("sector", "specialization", "program") else name) != (clean[name].pk if name in ("sector", "specialization", "program") else clean[name]) for name in protected)
         old_lines = sorted((x.expense_item_id, x.sponsorship_shape_id, x.amount) for x in need.expense_lines.all())
         new_lines = sorted((x["expense"], x["shape"], x["amount"]) for x in clean["lines"])
         if changed or old_lines != new_lines or set(need.regions.values_list("pk", flat=True)) != {r.pk for r in clean["regions"]}:
-            raise Conflict("توجد مساهمات معتمدة؛ لا يمكن تغيير البرنامج أو القطاع أو التخصص أو المناطق أو المستفيدين أو البنود أو الأساس المالي. يمكن تعديل البيانات الوصفية وحالة التفعيل.")
+            raise Conflict("بطاقة الحاجة في حالة «جاري العمل تأمين رعاة» أو تحتوي على مساهمات معتمدة؛ لا يمكن تغيير البرنامج أو القطاع أو التخصص أو المناطق أو بنود الصرف ومبالغها. يمكن تعديل البيانات الوصفية وحالة التفعيل.")
     new = need is None
     if new:
         need = Need(created_by=actor, request_key=nonce or uuid.uuid4())
@@ -111,7 +113,7 @@ def save_need(data, actor, pk=None, version=None, nonce=None):
         setattr(need, field, clean[field])
     need.search_states = list(clean.get("search_states") or [])
     need.search_scopes = list(clean.get("search_scopes") or [])
-    if new or not need.sponsorships.filter(status=SponsorshipStatus.APPROVED).exists():
+    if new or not is_working_locked:
         need.program_name = clean["program"].name
         need.program_category = clean["program"].get_category_display()
         need.training_type = "تدريبي" if clean["program"].is_training else "تشغيلي"
@@ -122,7 +124,7 @@ def save_need(data, actor, pk=None, version=None, nonce=None):
     need.save()
     need.regions.set(clean["regions"])
     # Keep funded line identities: approved allocations reference these rows.
-    if not need.sponsorships.filter(status=SponsorshipStatus.APPROVED).exists():
+    if not is_working_locked:
         need.expense_lines.all().delete()
         ExpenseLine.objects.bulk_create([ExpenseLine(need=need, expense_item_id=line["expense"], sponsorship_shape_id=line["shape"], amount=line["amount"], position=i) for i, line in enumerate(clean["lines"])])
     audit(need, actor, "إنشاء البطاقة" if new else "تعديل البطاقة", before, card_data(need))
