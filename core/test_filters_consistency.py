@@ -108,6 +108,7 @@ class SiteWideFilterConsistencyTests(TestCase):
             ("partnerships:achievement_report", {}),
             ("partnerships:sponsor_requests", {}),
             ("market_needs:index", {}),
+            ("market_needs:sponsors_hub", {}),
             ("market_needs:followup", {"pk": self.need.pk}),
             ("program_execution:index", {}),
             ("service_providers:index", {}),
@@ -183,3 +184,45 @@ class SiteWideFilterConsistencyTests(TestCase):
                 self.assertEqual(filtered.status_code, 200)
                 cleared = self.client.get(url)
                 self.assertEqual(cleared.status_code, 200)
+
+    def test_market_needs_split_new_vs_sponsors_hub(self):
+        from market_needs.models import NeedStatus
+        working_need = Need.objects.create(
+            title="بطاقة قيد العمل لمحرك الرعاة",
+            sector=self.sector,
+            specialization=self.spec,
+            program=self.program,
+            program_name=self.program.name,
+            program_category=self.program.get_category_display(),
+            training_type="تدريبي",
+            description="وصف اختباري.",
+            duration=30,
+            duration_unit="day",
+            duration_days=30,
+            source="مصدر اختباري",
+            beneficiaries=15,
+            total_cost=Decimal("5000.00"),
+            requested_support=Decimal("5000.00"),
+            observed_on="2026-11-01",
+            status=NeedStatus.WORKING,
+            created_by=self.admin,
+            is_active=True,
+        )
+        # Page 1: بطاقات حاجة السوق (new only, has Add button, NO حالة الدعم filter, has تعديل)
+        r_new = self.client.get(reverse("market_needs:index"))
+        self.assertEqual(r_new.status_code, 200)
+        self.assertContains(r_new, self.need.title)
+        self.assertNotContains(r_new, working_need.title)
+        self.assertContains(r_new, "إضافة بطاقة حاجة السوق")
+        self.assertNotContains(r_new, 'id="market-state"')
+        self.assertContains(r_new, f"/market-needs/{self.need.pk}/edit/")
+
+        # Page 2: محرك الرعاة (non-new only, NO Add button, has حالة الدعم filter, ONLY مشاهدة + محرك الرعاة)
+        r_hub = self.client.get(reverse("market_needs:sponsors_hub"))
+        self.assertEqual(r_hub.status_code, 200)
+        self.assertContains(r_hub, working_need.title)
+        self.assertNotContains(r_hub, self.need.title)
+        self.assertNotContains(r_hub, 'class="button button-primary" href="/market-needs/new/"')
+        self.assertContains(r_hub, 'id="market-state"')
+        self.assertNotContains(r_hub, f"/market-needs/{working_need.pk}/edit/")
+        self.assertContains(r_hub, f"/market-needs/{working_need.pk}/sponsors/")

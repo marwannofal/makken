@@ -4,6 +4,7 @@ from . import views
 app_name = "market_needs"
 urlpatterns = [
     path("", views.index, name="index"),
+    path("sponsors-engine/", views.sponsors_hub, name="sponsors_hub"),
     path("new/", views.editor, name="create"),
     path("<int:pk>/edit/", views.editor, name="edit"),
     path("<int:pk>/sponsors/", views.followup, name="followup"),

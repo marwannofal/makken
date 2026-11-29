@@ -158,7 +158,21 @@ def editor(request, pk=None):
 @login_required(login_url="accounts:login")
 @require_http_methods(["GET", "POST"])
 def index(request):
-    context, status = base(request, "إدارة بطاقات حاجة السوق وفقًا للتخصص"), 200
+    return _render_index(request, sponsors_hub=False)
+
+
+@module_view('market_needs')
+@login_required(login_url="accounts:login")
+@require_GET
+def sponsors_hub(request):
+    return _render_index(request, sponsors_hub=True)
+
+
+def _render_index(request, sponsors_hub=False):
+    heading = "محرك الرعاة" if sponsors_hub else "إدارة بطاقات حاجة السوق وفقًا للتخصص"
+    context, status = base(request, heading), 200
+    if sponsors_hub:
+        context["active_page"] = "market_needs_sponsors"
     if request.method == "POST":
         try:
             raw_pk = request.POST.get("card", "")
@@ -177,8 +191,13 @@ def index(request):
     items = query(request.user).alias(displayed_percent=Round(Cast("approved_support", FloatField()) * Value(100.0) / Cast("total_cost", FloatField()), 2))
     if active in {"1", "0"}:
         items = items.filter(is_active=active == "1")
-    if state in NeedStatus.values:
-        items = items.filter(status=state)
+    if sponsors_hub:
+        items = items.exclude(status=NeedStatus.NEW)
+        if state in NeedStatus.values and state != NeedStatus.NEW:
+            items = items.filter(status=state)
+    else:
+        items = items.filter(status=NeedStatus.NEW)
+        state = ''
     for word in q.split()[:12]:
         search = Q(title__icontains=word) | Q(sector__name__icontains=word) | Q(specialization__name__icontains=word) | Q(regions__name__icontains=word) | Q(program_name__icontains=word) | Q(training_type__icontains=word)
         labels = [key for key, label in NeedStatus.choices if word in label]
@@ -229,7 +248,8 @@ def index(request):
         funding_details(detail)
         context["history_page"] = Paginator(regional_history(detail.events, request.user).select_related("actor"), 20).get_page(request.GET.get("history_page"))
         context["history_query"] = urlencode({"q": q, "active": active, "state": state, "page": page.number, "detail": detail.pk})
-    context.update(rows=rows, page_obj=page, highlighted_pk=highlighted_pk, q=q, selected_active=active, selected_state=state, state_choices=NeedStatus.choices,
+    available_states = [c for c in NeedStatus.choices if c[0] != NeedStatus.NEW] if sponsors_hub else []
+    context.update(rows=rows, page_obj=page, highlighted_pk=highlighted_pk, q=q, selected_active=active, selected_state=state, state_choices=available_states, sponsors_hub=sponsors_hub,
                    detail=detail, filter_query=urlencode({"q": q, "active": active, "state": state}))
     return add_login_headers(render(request, "market_needs/index.html", context, status=status))
 
