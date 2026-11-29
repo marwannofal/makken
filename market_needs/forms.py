@@ -287,21 +287,28 @@ class FollowupForm(forms.Form):
         else:
             amount = data.get("amount")
             percent = data.get("support_percent")
-            entry_mode = (self.data.get("entry_mode") or "percent").strip()
+            entry_mode = (self.data.get("entry_mode") or ("amount" if self.operation == "edit_approve" else "percent")).strip()
+            available_remaining = self.need.remaining if self.need is not None else Decimal("0.00")
+            if self.operation == "edit_approve" and self.record is not None:
+                available_remaining += self.record.amount
             if entry_mode == "amount" or (percent is None and amount is not None):
                 if amount is None or amount <= 0:
                     self.add_error("amount", "أدخل مبلغ مساهمة موجبًا.")
-                elif self.need is not None and self.need.remaining > 0:
-                    calc_pct = (amount * Decimal("100") / self.need.remaining).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+                elif self.need is not None and amount > available_remaining:
+                    self.add_error("amount", "المبلغ يتجاوز المبلغ المتبقي لبطاقة الحاجة.")
+                elif self.need is not None and available_remaining > 0:
+                    calc_pct = (amount * Decimal("100") / available_remaining).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
                     data["support_percent"] = min(calc_pct, Decimal("100.00"))
                     data["amount"] = amount
             else:
                 if percent is not None and self.need is not None:
-                    calculated = (self.need.remaining * percent / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+                    calculated = (available_remaining * percent / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
                     if calculated <= 0:
                         self.add_error("support_percent", "النسبة صغيرة جدًا؛ يجب أن تعادل المساهمة هللة واحدة على الأقل.")
-                    elif amount is not None and amount != calculated:
-                        self.add_error("amount", "المبلغ لا يطابق النسبة المدخلة وتكلفة الحاجة.")
+                    elif amount is not None and amount != calculated and self.operation != "edit_approve":
+                        tol = max(Decimal("0.05"), (available_remaining * Decimal("0.0001")).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+                        if abs(amount - calculated) > tol:
+                            self.add_error("amount", "المبلغ لا يطابق النسبة المدخلة وتكلفة الحاجة.")
                     amount = calculated
                     data["amount"] = calculated
                 if amount is None:
