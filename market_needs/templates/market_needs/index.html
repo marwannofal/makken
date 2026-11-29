@@ -152,7 +152,7 @@
                     <td><span class="market-status state-{{ record.status }}">{{ record.get_status_display }}</span></td>
                     <td>{% if record.status == 'approved' %}{% include "market_needs/_money.html" with value=record.amount %}{% else %}—{% endif %}</td>
                     <td>{% if record.status == 'approved' %}<bdi>{{ record.percent }}%</bdi>{% else %}—{% endif %}</td>
-                    <td>{% if record.status == 'approved' and record.level_name %}<span class="market-level">{{ record.level_name }}</span>{% else %}—{% endif %}</td>
+                    <td>{% if record.status == 'approved' and record.resolved_level_name %}<span class="market-level level-{{ record.resolved_level_key }}">{{ record.resolved_level_name }}</span>{% else %}—{% endif %}</td>
                   </tr>
                 {% endfor %}
               </tbody>

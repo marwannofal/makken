@@ -164,7 +164,7 @@
             <tbody>
               {% for row in provider_rows %}
                 <tr>
-                  <td><input type="checkbox" data-execution-select="providers" value="{{ row.item.pk }}" aria-label="اختيار {{ row.item.name }}"{% if not writable or not row.item.region_writable %} disabled{% endif %}></td><th scope="row"><a href="{{ row.detail_url }}">{{ row.item.name }}</a><small class="execution-number">
+                  <td><input type="checkbox" data-execution-select="providers" value="{{ row.item.pk }}" aria-label="اختيار {{ row.item.name }}"{% if not writable or not row.item.region_writable %} disabled{% endif %}></td><th scope="row" class="mk-match-cell"><div class="mk-match-hover"><a class="mk-match-trigger" href="{{ row.detail_url }}">{{ row.item.name }}</a><div class="mk-match-popover" role="tooltip"><div class="mk-match-pop-title">معايير المطابقة</div><div class="mk-match-pop-row"><span class="mk-match-dot is-sector" aria-hidden="true"></span><strong>القطاع:</strong> <span>{{ need.sector.name }}</span></div><div class="mk-match-pop-row"><span class="mk-match-dot is-spec" aria-hidden="true"></span><strong>التخصص:</strong> <span>{{ row.evidence.specialization|default:need.specialization.name }}</span></div>{% if row.evidence.regions %}<div class="mk-match-pop-row"><span class="mk-match-dot is-region" aria-hidden="true"></span><strong>المنطقة:</strong> <span>{% for region in row.evidence.regions %}{{ region.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></div>{% endif %}</div></div><small class="execution-number">
                   {% if row.evidence.full_coverage %}
                     يغطي جميع المناطق المستهدفة
                   {% else %}
@@ -210,7 +210,7 @@
               <tbody>
                 {% for row in employer_rows %}
                   <tr>
-                    <td><input type="checkbox" data-execution-select="employers" value="{{ row.item.pk }}" aria-label="اختيار {{ row.item.name }}"{% if not writable or not row.item.region_writable %} disabled{% endif %}></td><th scope="row"><a href="{{ row.detail_url }}">{{ row.item.name }}</a></th><td>{{ row.item.entity.get_entity_type_display }}
+                    <td><input type="checkbox" data-execution-select="employers" value="{{ row.item.pk }}" aria-label="اختيار {{ row.item.name }}"{% if not writable or not row.item.region_writable %} disabled{% endif %}></td><th scope="row" class="mk-match-cell"><div class="mk-match-hover"><a class="mk-match-trigger" href="{{ row.detail_url }}">{{ row.item.name }}</a><div class="mk-match-popover" role="tooltip"><div class="mk-match-pop-title">معايير المطابقة</div><div class="mk-match-pop-row"><span class="mk-match-dot is-sector" aria-hidden="true"></span><strong>القطاع:</strong> <span>{{ need.sector.name }}</span></div><div class="mk-match-pop-row"><span class="mk-match-dot is-spec" aria-hidden="true"></span><strong>التخصص:</strong> <span>{{ need.specialization.name }}</span></div>{% if row.evidence.regions %}<div class="mk-match-pop-row"><span class="mk-match-dot is-region" aria-hidden="true"></span><strong>المنطقة:</strong> <span>{% for region in row.evidence.regions %}{{ region.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</span></div>{% endif %}</div></div></th><td>{{ row.item.entity.get_entity_type_display }}
                     {% if row.item.entity.branch %}
                       / {{ row.item.entity.get_branch_display }}
                     {% endif %}

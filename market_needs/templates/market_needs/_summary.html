@@ -24,4 +24,4 @@
 </div>
 <p class="market-help">نسبة الدعم = المساهمات المعتمدة ÷ إجمالي تكلفة الحاجة × 100. الدعم المطلوب:
 {% include "market_needs/_money.html" with value=need.requested_support %}
-. نوع الدعم: <strong>{{ need.arrangement }}</strong>.</p>
+. نوع الرعاية: <span class="market-care-pill is-{{ need.arrangement_key }}">{{ need.arrangement }}</span></p>

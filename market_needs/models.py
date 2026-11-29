@@ -185,6 +185,29 @@ class Sponsorship(models.Model):
         return percentage(self.amount, self.need.total_cost)
 
     @property
+    def resolved_level_key(self):
+        if self.status != SponsorshipStatus.APPROVED:
+            return ""
+        if self.level_id and getattr(self.level, "funding_key", None):
+            return self.level.funding_key
+        pct = self.percent
+        if pct >= Decimal("100"):
+            return "strategic"
+        if pct >= Decimal("80"):
+            return "gold"
+        if pct >= Decimal("60"):
+            return "silver"
+        return "bronze" if pct > 0 else ""
+
+    @property
+    def resolved_level_name(self):
+        if self.status != SponsorshipStatus.APPROVED:
+            return ""
+        if self.level_name:
+            return self.level_name
+        return {"strategic": "استراتيجي", "gold": "ذهبي", "silver": "فضي", "bronze": "برونزي"}.get(self.resolved_level_key, "")
+
+    @property
     def allocated_amount(self):
         return sum((item.amount for item in self.allocations.all()), Decimal("0.00"))
 
