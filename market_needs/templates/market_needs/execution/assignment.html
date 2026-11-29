@@ -122,7 +122,7 @@
             <div><dt>هاتف التواصل</dt><dd><bdi dir="ltr">{{ row.partnership.phone }}</bdi></dd></div>
             <div><dt>البريد الإلكتروني</dt><dd><bdi>{{ row.partnership.email }}</bdi></dd></div>
             <div><dt>المساهمة المعتمدة</dt><dd>{% include 'market_needs/_money.html' with value=row.amount %}</dd></div>
-            <div><dt>مستوى الرعاية</dt><dd>{{ row.level_name|default:'—' }}</dd></div>
+            <div><dt>مستوى الرعاية</dt><dd>{% if row.resolved_level_name %}<span class="market-level level-{{ row.resolved_level_key }}">{{ row.resolved_level_name }}</span>{% else %}—{% endif %}</dd></div>
             <div><dt>نسبة الدعم</dt><dd>{{ row.percent }}%</dd></div>
           </dl>
           <p class="muted">هذا عرض لمساهمة مالية سابقة؛ اختيار مزود التنفيذ لا يغيّرها.</p>

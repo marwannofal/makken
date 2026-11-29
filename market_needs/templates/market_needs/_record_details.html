@@ -44,7 +44,7 @@
           <dt>نسبة الدعم في الرعاية</dt><dd><bdi>{{ selected_record.percent }}%</bdi></dd>
         </div>
         <div>
-          <dt>مستوى</dt><dd>{{ selected_record.level_name|default:'—' }}</dd>
+          <dt>مستوى</dt><dd>{{ selected_record.resolved_level_name|default:'—' }}</dd>
         </div>
         <div>
           <dt>حالة الشراكة</dt><dd>{% if selected_record.partnership.partnership_status %}{{ selected_record.partnership.partnership_status.name }}{% elif selected_record.partnership.is_active %}فعالة{% else %}موقوفة{% endif %}</dd>

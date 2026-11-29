@@ -42,8 +42,8 @@
             </td>
             <td><bdi>{{ row.record.percent }}%</bdi></td>
             <td>
-            {% if row.record.level_name %}
-              <span class="market-level level-{{ row.record.level.funding_key }}">{{ row.record.level_name }}</span>
+            {% if row.record.resolved_level_name %}
+              <span class="market-level level-{{ row.record.resolved_level_key }}">{{ row.record.resolved_level_name }}</span>
             {% else %}
               —
             {% endif %}
