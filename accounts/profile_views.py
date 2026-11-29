@@ -348,8 +348,7 @@ def profile_avatar(request):
                 except Exception:
                     pass
             info.avatar = None
-            info.version += 1
-            info.save(update_fields=['avatar', 'version', 'updated_at'])
+            info.save(update_fields=['avatar', 'updated_at'])
             return JsonResponse({'ok': True, 'url': ''})
 
         uploaded = request.FILES.get('avatar')
@@ -391,8 +390,7 @@ def profile_avatar(request):
         old_name = info.avatar.name if info.avatar else ''
         filename = f"avatar_{user.pk}_{_uuid.uuid4().hex[:10]}{out_ext}"
         info.avatar.save(filename, ContentFile(out_bytes), save=False)
-        info.version += 1
-        info.save(update_fields=['avatar', 'version', 'updated_at'])
+        info.save(update_fields=['avatar', 'updated_at'])
         if old_name and old_name != info.avatar.name:
             try:
                 info.avatar.storage.delete(old_name)
