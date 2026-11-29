@@ -677,7 +677,7 @@ def _render_index(request, fixed_state=None, read_only=False):
     query = financial.queryset
     highlighted_pk = request.session.pop(HIGHLIGHT_SESSION_KEY, None) if request.method == "GET" else None
     page_number = request.GET.get("page")
-    per_page = resolve_page_size(request, 15)
+    per_page = resolve_page_size(request, 10)
     if highlighted_pk and not page_number:
         ordered_pks = list(query.values_list("pk", flat=True))
         if highlighted_pk in ordered_pks:

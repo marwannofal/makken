@@ -3,7 +3,7 @@
 ALLOWED_PAGE_SIZES = (10, 20, 50, 100)
 
 
-def resolve_page_size(request, default=15, param="per_page"):
+def resolve_page_size(request, default=10, param="per_page"):
     """Return a validated page size from GET[param], falling back to default."""
     if request is None:
         return default

@@ -231,7 +231,7 @@ def _render_index(request, sponsors_hub=False):
     distinct_items = items.distinct()
     highlighted_pk = request.session.pop(HIGHLIGHT_SESSION_KEY, None) if request.method == "GET" else None
     page_number = request.GET.get("page")
-    per_page = resolve_page_size(request, 15)
+    per_page = resolve_page_size(request, 10)
     if highlighted_pk and not page_number:
         ordered_pks = list(distinct_items.values_list("pk", flat=True))
         if highlighted_pk in ordered_pks:
@@ -360,7 +360,7 @@ def followup(request, pk):
     linked_records = list(sponsorships_qs)
     auto_matched_orgs = list(queryset) if need.status != NeedStatus.COMPLETE else []
     unified_items = [("linked", r) for r in linked_records] + [("org", o) for o in auto_matched_orgs]
-    record_page = Paginator(unified_items, resolve_page_size(request, 25, param="followup_per_page")).get_page(request.GET.get("followup_page"))
+    record_page = Paginator(unified_items, resolve_page_size(request, 10, param="followup_per_page")).get_page(request.GET.get("followup_page"))
     from partnerships.models import Partnership
     from access_control.regions import can_write
     page_org_ids = [obj.partnership_id if kind == "linked" else obj.pk for kind, obj in record_page]

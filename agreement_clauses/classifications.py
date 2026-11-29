@@ -139,7 +139,7 @@ def classifications_index(request):
     elif status_filter == '0':
         filtered = filtered.filter(is_active=False)
 
-    page_obj = Paginator(filtered, resolve_page_size(request, 20)).get_page(request.GET.get('page'))
+    page_obj = Paginator(filtered, resolve_page_size(request, 10)).get_page(request.GET.get('page'))
     filter_params = {}
     if q:
         filter_params['q'] = q

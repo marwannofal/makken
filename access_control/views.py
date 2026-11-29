@@ -103,7 +103,7 @@ def index(request):
         users=users.filter(condition).distinct()
     if status in {'1','0'}:users=users.filter(is_active=status=='1')
     if numeric_id(role) is not None:users=users.filter(groups__makken_role__pk=numeric_id(role))
-    page=Paginator(users, resolve_page_size(request, 15)).get_page(request.GET.get('page'))
+    page=Paginator(users, resolve_page_size(request, 10)).get_page(request.GET.get('page'))
     from .employee_agreements import employee_agreement_counts
     page_users=list(page)
     agr_counts=employee_agreement_counts(page_users)
@@ -181,7 +181,7 @@ def roles(request):
     context=base(request,'roles');q=request.GET.get('q','').strip()[:200]
     items=RoleProfile.objects.select_related('group').annotate(user_count=Count('group__user')).order_by('group__name')
     if q:items=items.filter(Q(group__name__icontains=q)|Q(description__icontains=q))
-    page=Paginator(items, resolve_page_size(request, 15)).get_page(request.GET.get('page'))
+    page=Paginator(items, resolve_page_size(request, 10)).get_page(request.GET.get('page'))
     context.update(rows=[{'role':role,'delete_token':token(request,'role','delete',role),'duplicate_token':token(request,'role','duplicate',role)} for role in page],page_obj=page,q=q)
     return finish(request,'roles.html',context)
 
@@ -201,7 +201,7 @@ def role_editor(request,pk=None):
         except services.InvalidForm as error:form=error.form;status=400
         except (services.Conflict,signing.BadSignature,IntegrityError,OperationalError) as error:context['error']=str(error) if isinstance(error,services.Conflict) else 'تعذّر الحفظ. الاسم مكرر أو انتهت صلاحية النموذج.';status=409
     users=role.group.user_set.order_by('username') if role else get_user_model().objects.none()
-    context.update(form=form,role=role,matrix_rows=matrix(form,role=True),operations=Operation.choices,assigned_users=Paginator(users, resolve_page_size(request, 15, param='users_per_page')).get_page(request.GET.get('users_page')))
+    context.update(form=form,role=role,matrix_rows=matrix(form,role=True),operations=Operation.choices,assigned_users=Paginator(users, resolve_page_size(request, 10, param='users_per_page')).get_page(request.GET.get('users_page')))
     return finish(request,'role_editor.html',context,status)
 
 

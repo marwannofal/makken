@@ -26,7 +26,7 @@ from .record_forms import name_of
 
 ARABIC_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫', '01234567890123456789.')
 SELECT_ATTRS = {'data-market-select': ''}
-PAGE_SIZE = 15
+PAGE_SIZE = 10
 MIN_YEAR = 1900
 MAX_YEAR = 2100
 

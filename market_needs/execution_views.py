@@ -92,7 +92,7 @@ def list_context(request, assignment=False):
         except forms.ValidationError:
             pass
         items = items.filter(condition)
-    page = Paginator(items.distinct().order_by("-pk"), resolve_page_size(request, 15)).get_page(request.GET.get("page"))
+    page = Paginator(items.distinct().order_by("-pk"), resolve_page_size(request, 10)).get_page(request.GET.get("page"))
     for item in page:
         item.execution_permission = "edit" if hasattr(item, "execution") else "create"
     detail = None

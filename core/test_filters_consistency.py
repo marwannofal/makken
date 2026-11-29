@@ -226,3 +226,79 @@ class SiteWideFilterConsistencyTests(TestCase):
         self.assertContains(r_hub, 'id="market-state"')
         self.assertNotContains(r_hub, f"/market-needs/{working_need.pk}/edit/")
         self.assertContains(r_hub, f"/market-needs/{working_need.pk}/sponsors/")
+
+    def test_all_paginated_pages_default_to_10_rows_per_page(self):
+        import re as _re
+        from core.pagination import resolve_page_size
+        # 1. Helper default is 10
+        self.assertEqual(resolve_page_size(None), 10)
+
+        # 2. Static audit: no production view passes 15/20/25/30/50 to resolve_page_size
+        root = Path(__file__).resolve().parent.parent
+        for py in root.rglob("*.py"):
+            if any(part in {".git", "migrations", "tests", "__pycache__", ".venv", "venv"} for part in py.parts):
+                continue
+            if py.name.startswith("test_"):
+                continue
+            code = py.read_text(encoding="utf-8")
+            bad = _re.findall(r"resolve_page_size\(\s*request\s*,\s*(?:15|20|25|30|50)\b", code)
+            self.assertEqual(bad, [], f"Non-10 default found in {py}: {bad}")
+
+        # 3. Live pagination test with 12+ records across multiple modules -> page 1 MUST have exactly 10 rows
+        for i in range(12):
+            Region.objects.create(name=f"منطقة ترقيم {i}", is_active=True)
+            Sector.objects.create(name=f"قطاع ترقيم {i}", is_active=True)
+            Partnership.objects.create(
+                name=f"شركة ترقيم {i}",
+                representative=f"ممثل {i}",
+                phone=f"+9665000022{i:02d}",
+                email=f"page_co_{i}@makken.test",
+                entity=self.entity,
+                scope="local",
+                development_state_id=DevelopmentState.WILLINGNESS,
+                financial_capacity=Decimal("10000.00"),
+                is_active=True,
+            )
+            Need.objects.create(
+                title=f"حاجة ترقيم {i}",
+                sector=self.sector,
+                specialization=self.spec,
+                program=self.program,
+                program_name=self.program.name,
+                program_category=self.program.get_category_display(),
+                training_type="تدريبي",
+                description="وصف.",
+                duration=30,
+                duration_unit="day",
+                duration_days=30,
+                source="مصدر",
+                beneficiaries=10,
+                total_cost=Decimal("5000.00"),
+                requested_support=Decimal("5000.00"),
+                observed_on="2026-11-01",
+                created_by=self.admin,
+                is_active=True,
+            )
+
+        live_pages = [
+            ("regions:index", "page_obj"),
+            ("sectors:index", "page_obj"),
+            ("partnerships:all_index", "page_obj"),
+            ("partnerships:willingness_index", "page_obj"),
+            ("market_needs:index", "page_obj"),
+            ("access_control:index", "page_obj"),
+            ("program_execution:index", "page_obj"),
+            ("service_providers:index", "page_obj"),
+            ("makken_mail:work_index", "rows"),
+        ]
+        for route_name, ctx_key in live_pages:
+            with self.subTest(paginated_route=route_name):
+                res = self.client.get(reverse(route_name))
+                self.assertEqual(res.status_code, 200)
+                page_obj = res.context[ctx_key]
+                self.assertEqual(page_obj.paginator.per_page, 10, f"{route_name} per_page was {page_obj.paginator.per_page}, expected 10")
+                if page_obj.paginator.count > 10:
+                    self.assertEqual(len(page_obj.object_list), 10, f"{route_name} page 1 should have 10 rows")
+                    res_p2 = self.client.get(reverse(route_name), {"page": "2"})
+                    self.assertEqual(res_p2.status_code, 200)
+                    self.assertGreaterEqual(len(res_p2.context[ctx_key].object_list), 1)
