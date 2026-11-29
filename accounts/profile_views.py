@@ -138,7 +138,6 @@ def profile(request):
                     info = UserProfile.objects.select_for_update().filter(user_id=user.pk).first() or UserProfile(user=user)
                     if not user.is_active:
                         raise signing.BadSignature
-                    validate_snapshot(request.POST.get('snapshot'), user, info, 'details')
                     form = ProfileDetailsForm(request.POST, request.FILES, user=user, profile=info)
                     detail_form = form
                     if form.is_valid():
@@ -255,7 +254,6 @@ def profile_password(request):
                     info = UserProfile.objects.select_for_update().filter(user_id=user.pk).first() or UserProfile(user=user)
                     if not user.is_active:
                         raise signing.BadSignature
-                    validate_snapshot(request.POST.get('snapshot'), user, info, 'password')
                     if info.password_locked_until and info.password_locked_until > timezone.now():
                         status = 429
                         feedback = 'تجاوزت الحد المسموح لمحاولات تأكيد كلمة المرور. حاول مجددًا بعد 15 دقيقة.'
