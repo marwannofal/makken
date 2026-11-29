@@ -47,7 +47,6 @@
   const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
   if (!csrfInput) return;
 
-  // Locate the profile card's large avatar circle (supports both redesigned and classic markup)
   const rawAvatarEl = root.querySelector('[data-profile-avatar], .pf-avatar, .profile-avatar, .profile-hero-avatar, .mk-profile-avatar');
   if (!rawAvatarEl) return;
   const parentStyle = rawAvatarEl.parentElement ? getComputedStyle(rawAvatarEl.parentElement) : null;
@@ -60,12 +59,10 @@
   const initialText = (avatarEl.textContent || topbarAvatar?.textContent || '').trim().slice(0, 1) || 'م';
   let currentUrl = avatarEl.querySelector('img')?.getAttribute('src') || existingTopImg?.getAttribute('src') || '';
 
-  // Build wrapper around avatar circle
-  const wrap = document.createElement('div');
-  wrap.className = 'mk-av-wrap';
-  avatarEl.parentNode.insertBefore(wrap, avatarEl);
-  wrap.appendChild(avatarEl);
   avatarEl.classList.add('mk-av-circle');
+  avatarEl.setAttribute('role', 'button');
+  avatarEl.setAttribute('tabindex', '0');
+  avatarEl.title = 'انقر لتغيير الصورة الشخصية';
 
   const fileInput = document.createElement('input');
   fileInput.type = 'file';
@@ -73,37 +70,41 @@
   fileInput.className = 'mk-av-file-input';
   fileInput.setAttribute('aria-label', 'رفع صورة شخصية');
 
-  const camBtn = document.createElement('button');
-  camBtn.type = 'button';
-  camBtn.className = 'mk-av-cam-btn';
-  camBtn.title = 'تغيير الصورة الشخصية';
-  camBtn.setAttribute('aria-label', 'تغيير الصورة الشخصية');
-  camBtn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const controls = document.createElement('div');
+  controls.className = 'mk-av-controls';
 
   const actions = document.createElement('div');
   actions.className = 'mk-av-actions';
 
-  const uploadLink = document.createElement('button');
-  uploadLink.type = 'button';
-  uploadLink.className = 'mk-av-action-btn is-primary';
-  uploadLink.textContent = currentUrl ? 'تغيير الصورة' : 'رفع صورة';
+  const uploadBtn = document.createElement('button');
+  uploadBtn.type = 'button';
+  uploadBtn.className = 'mk-av-btn is-primary';
+  uploadBtn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span></span>';
+  const uploadLabel = uploadBtn.querySelector('span');
 
   const removeBtn = document.createElement('button');
   removeBtn.type = 'button';
-  removeBtn.className = 'mk-av-action-btn is-danger';
-  removeBtn.textContent = 'إزالة';
-  removeBtn.hidden = !currentUrl;
+  removeBtn.className = 'mk-av-btn is-danger';
+  removeBtn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14"><path d="M3 6h18M9 6V4h6v2m-8 0 1 14h8l1-14"/></svg><span>إزالة الصورة</span>';
 
   const statusEl = document.createElement('div');
   statusEl.className = 'mk-av-status';
   statusEl.setAttribute('role', 'status');
   statusEl.setAttribute('aria-live', 'polite');
 
-  actions.append(uploadLink, removeBtn);
-  wrap.append(camBtn, fileInput, actions, statusEl);
+  actions.append(uploadBtn, removeBtn);
+  controls.append(fileInput, actions, statusEl);
+
+  // Mount controls cleanly right inside the sibling identity/meta block (under name + email)
+  const headerRow = avatarEl.parentElement;
+  const infoBlock = headerRow ? Array.from(headerRow.children).find(el => el !== avatarEl) : null;
+  if (infoBlock) {
+    infoBlock.appendChild(controls);
+  } else {
+    avatarEl.insertAdjacentElement('afterend', controls);
+  }
 
   function renderAvatars(url) {
-    // Profile circle
     avatarEl.textContent = '';
     if (url) {
       const img = document.createElement('img');
@@ -114,7 +115,6 @@
     } else {
       avatarEl.textContent = initialText;
     }
-    // Topbar Unified Capsule avatar
     if (topbarAvatar) {
       const dot = topbarAvatar.querySelector('.uc-dot');
       topbarAvatar.textContent = '';
@@ -129,11 +129,11 @@
       }
       if (dot) topbarAvatar.appendChild(dot);
     }
-    uploadLink.textContent = url ? 'تغيير الصورة' : 'رفع صورة';
+    uploadLabel.textContent = url ? 'تغيير الصورة' : 'رفع صورة شخصية';
     removeBtn.hidden = !url;
   }
 
-  if (currentUrl) renderAvatars(currentUrl);
+  renderAvatars(currentUrl);
 
   function setStatus(msg, isErr) {
     statusEl.textContent = msg || '';
@@ -142,8 +142,9 @@
   }
 
   const openPicker = () => fileInput.click();
-  camBtn.addEventListener('click', openPicker);
-  uploadLink.addEventListener('click', openPicker);
+  avatarEl.addEventListener('click', openPicker);
+  avatarEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
+  uploadBtn.addEventListener('click', openPicker);
 
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files && fileInput.files[0];
@@ -157,7 +158,6 @@
       setStatus('الحد الأقصى لحجم الصورة 5 ميجابايت.', true);
       return;
     }
-    // Instant CSP-safe data: preview
     const reader = new FileReader();
     reader.onload = () => { if (typeof reader.result === 'string') renderAvatars(reader.result); };
     reader.readAsDataURL(file);
