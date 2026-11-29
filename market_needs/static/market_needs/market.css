@@ -2204,11 +2204,11 @@ tbody tr:nth-last-child(-n+2) .mk-match-hover:focus-within .mk-match-popover {
 
 /* === UNIFORM ATTACHMENT PILL SIZE === */
 .mk-file-chip {
-  width: 155px;
+  width: 128px;
   height: 32px;
-  max-width: 155px;
+  max-width: 128px;
   padding: 0 .65rem;
-  justify-content: flex-start;
+  justify-content: center;
   flex-wrap: nowrap;
   white-space: nowrap;
   box-sizing: border-box;
