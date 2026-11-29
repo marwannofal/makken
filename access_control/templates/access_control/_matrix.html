@@ -37,6 +37,7 @@
       <thead>
         <tr>
           <th scope="col">الصفحة</th>
+          <th scope="col">التصنيف</th>
           {% for key,label in operations %}
             <th scope="col">{{ label }}</th>
           {% endfor %}
@@ -44,8 +45,12 @@
       </thead>
       <tbody>
         {% for row in matrix_rows %}
+          {% if row.is_group_start %}
+            <tr class="ac-group-row"><th colspan="{{ operations|length|add:2 }}" scope="colgroup">{{ row.group }}</th></tr>
+          {% endif %}
           <tr data-ac-module="{{ row.module.key }}">
             <th scope="row">{{ row.module.title }}</th>
+            <td><span class="ac-group-pill">{{ row.group }}</span></td>
             {% for cell in row.cells %}
               <td data-ac-op="{{ cell.operation }}">
               {% if cell.supported %}

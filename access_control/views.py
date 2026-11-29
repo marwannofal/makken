@@ -70,13 +70,16 @@ def matrix(form,target=None,role=False):
     policy=AccessPolicy(target) if target is not None else None
     rows=[]
     chosen=set(form['permissions'].value() or []) if role else set()
+    prev_group=None
     for module in DEFINITIONS.values():
         cells=[]
         for operation,label in Operation.choices:
             supported=operation in module.operations
             allowed,source=policy.decision(module.key,operation) if policy and supported else (False,'')
             cells.append({'operation':operation,'label':label,'supported':supported,'key':module.key+':'+operation,'checked':module.key+':'+operation in chosen,'field':form[f'override__{module.key}__{operation}'] if supported and not role else None,'effective':allowed,'source':source})
-        rows.append({'module':module,'cells':cells})
+        group_name=getattr(module,'group','أخرى')
+        rows.append({'module':module,'group':group_name,'is_group_start':group_name!=prev_group,'cells':cells})
+        prev_group=group_name
     return rows
 
 

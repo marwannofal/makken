@@ -1241,3 +1241,73 @@ html, body {
   background: #fef3f2;
   color: #912018;
 }
+
+/* === BATCH 3: TOPBAR CLOCK PILL, WORK PROGRESS PILLS & PERMISSIONS GROUPS === */
+.mk-topbar-clock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .38rem .78rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mk-topbar-clock-pill svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: #005270;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mk-pct-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: .22rem .58rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mk-pct-badge.mk-pct-high {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+.mk-pct-badge.mk-pct-low {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+.ac-matrix tr.ac-group-row th {
+  background: #edf4f7;
+  color: #005270;
+  font-weight: 800;
+  font-size: .86rem;
+  padding: .55rem .9rem;
+  border-top: 2px solid #cbd5e1;
+  text-align: right;
+}
+.ac-group-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .mk-topbar-clock-pill {
+    display: none;
+  }
+}

@@ -20,3 +20,23 @@ def progress_tone(value):
     except (TypeError, ValueError, InvalidOperation):
         return ''
     return 'mk-pct-high' if num >= Decimal('50') else 'mk-pct-low'
+
+
+@register.simple_tag(takes_context=True)
+def flex_sidebar_title(context):
+    default_label = "المؤشرات والتحليلات المرنة"
+    try:
+        request = context.get("request")
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated:
+            return default_label
+        from flex_analytics.models import FlexDashboard
+        qs = FlexDashboard.objects.filter(owner=user, is_archived=False)
+        dash = qs.filter(is_default=True).first() or qs.order_by("-updated_at", "-pk").first()
+        if not dash:
+            qs_all = FlexDashboard.objects.filter(is_archived=False)
+            dash = qs_all.filter(is_default=True).first() or qs_all.order_by("-updated_at", "-pk").first()
+        title = (getattr(dash, "title", "") or "").strip()
+        return title or default_label
+    except Exception:
+        return default_label
