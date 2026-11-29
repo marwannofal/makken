@@ -466,10 +466,10 @@
 
 /* === PROFILE PHOTO UPLOADER === */
 .mk-av-circle {
-  width: 78px !important;
-  height: 78px !important;
-  min-width: 78px;
-  min-height: 78px;
+  width: 150px !important;
+  height: 150px !important;
+  min-width: 150px;
+  min-height: 150px;
   border-radius: 50%;
   overflow: hidden;
   position: relative;
