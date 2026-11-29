@@ -2151,3 +2151,53 @@ tbody tr:nth-last-child(-n+2) .mk-match-hover:focus-within .mk-match-popover {
 .mk-match-dot.is-sector { background: #0284c7; }
 .mk-match-dot.is-spec { background: #059669; }
 .mk-match-dot.is-region { background: #d97706; }
+
+/* === COMPACT SPONSORSHIP ATTACHMENT CHIPS === */
+.mk-files-cell {
+  min-width: 170px;
+}
+.mk-file-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.mk-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  max-width: 220px;
+  padding: .28rem .6rem;
+  border-radius: 999px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  font-size: .78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease, transform .12s ease;
+}
+.mk-file-chip:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #075985;
+  transform: translateY(-1px);
+}
+.mk-file-chip svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mk-file-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-file-chip-size {
+  flex-shrink: 0;
+  font-size: .7rem;
+  color: #0284c7;
+  opacity: .85;
+}

@@ -137,6 +137,7 @@
                   <th scope="col">المبلغ المدفوع</th>
                   <th scope="col">نسبة المساهمة</th>
                   <th scope="col">مستوى الرعاية</th>
+                  <th scope="col">المرفقات</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,15 +145,31 @@
                   <tr>
                     <th scope="row">
                       <strong>{{ record.partnership.name }}</strong>
-                      {% if record.notes or record.rejection_reason %}
-                        <span class="market-sponsorship-sub">{{ record.notes }}{% if record.rejection_reason %}{% if record.notes %} · {% endif %}سبب الرفض: {{ record.rejection_reason }}{% endif %}</span>
+                      {% if record.notes %}
+                        <span class="market-sponsorship-sub">{{ record.notes }}</span>
                       {% endif %}
-                      {% include "market_needs/_attachments.html" %}
                     </th>
                     <td><span class="market-status state-{{ record.status }}">{{ record.get_status_display }}</span></td>
                     <td>{% if record.status == 'approved' %}{% include "market_needs/_money.html" with value=record.amount %}{% else %}—{% endif %}</td>
                     <td>{% if record.status == 'approved' %}<bdi>{{ record.percent }}%</bdi>{% else %}—{% endif %}</td>
                     <td>{% if record.status == 'approved' and record.resolved_level_name %}<span class="market-level level-{{ record.resolved_level_key }}">{{ record.resolved_level_name }}</span>{% else %}—{% endif %}</td>
+                    <td class="mk-files-cell">
+                      {% if record.attachments.all %}
+                        <div class="mk-file-chips">
+                          {% for attachment in record.attachments.all %}
+                            {% allowed 'market_needs' 'export' %}
+                              <a class="mk-file-chip" href="{% url 'market_needs:download' record.need_id attachment.pk %}" title="{{ attachment.original_name }} · {{ attachment.uploaded_at|date:'d/m/Y H:i' }}">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 12v6m-2.5-2.5L12 18l2.5-2.5"/></svg>
+                                <span class="mk-file-chip-name"><bdi>{{ attachment.original_name }}</bdi></span>
+                                <small class="mk-file-chip-size">{{ attachment.size|filesizeformat }}</small>
+                              </a>
+                            {% endallowed %}
+                          {% endfor %}
+                        </div>
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>

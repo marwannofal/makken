@@ -222,9 +222,9 @@ def index(request):
     detail = None
     if request.GET.get("detail", "").isascii() and request.GET.get("detail", "").isdigit():
         detail = get_object_or_404(query(request.user).prefetch_related("expense_lines__expense_item", "expense_lines__sponsorship_shape", "sponsorships__partnership", "sponsorships__attachments"), pk=int(request.GET["detail"]))
-        detail_sponsorships = sponsorship_query(detail, request.user)
+        detail_sponsorships = sponsorship_query(detail, request.user).exclude(status=SponsorshipStatus.REJECTED)
         if detail.status == NeedStatus.COMPLETE:
-            detail_sponsorships = detail_sponsorships.filter(status__in=[SponsorshipStatus.APPROVED, SponsorshipStatus.REJECTED])
+            detail_sponsorships = detail_sponsorships.filter(status=SponsorshipStatus.APPROVED)
         detail.visible_sponsorships = detail_sponsorships
         funding_details(detail)
         context["history_page"] = Paginator(regional_history(detail.events, request.user).select_related("actor"), 20).get_page(request.GET.get("history_page"))
