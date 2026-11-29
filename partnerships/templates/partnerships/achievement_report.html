@@ -128,7 +128,7 @@
   <div class="ach-kpi is-accent">
     <span>متوسط نسبة الإنجاز</span>
     <strong><bdi>{{ report.totals.avg_progress }}%</bdi></strong>
-    <progress max="100" class="{{ report.totals.avg_progress|progress_tone }}" value="{{ report.totals.avg_progress }}"></progress>
+    <progress max="100" class="{{ report.totals.avg_progress|progress_tone }}" value="{{ report.totals.avg_progress|stringformat:'f' }}"></progress>
   </div>
   <div class="ach-kpi is-complete">
     <span>الشراكات المكتملة (100%)</span>
