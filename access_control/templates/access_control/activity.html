@@ -56,7 +56,7 @@
         {% if show_views %}
           <a class="button button-primary" href="{% url 'access_control:activity' %}{% if toggle_views_query %}?{{ toggle_views_query }}{% endif %}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"/><line x1="1" y1="1" x2="23" y2="23"/></svg>إخفاء أحداث المشاهدة</a>
         {% else %}
-          <a class="button button-secondary" href="{% url 'access_control:activity' %}?{{ toggle_views_query }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>إظهار أحداث المشاهدة</a>
+          <a class="button button-secondary" href="{% url 'access_control:activity' %}?{{ toggle_views_query }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>إظهار المشاهدات</a>
         {% endif %}
         <span class="subtle-badge">عدد السجلات: {{ page_obj.paginator.count|default:0 }}</span>
       </div>
