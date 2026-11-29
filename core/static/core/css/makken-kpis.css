@@ -98,3 +98,18 @@
 .sr-kpis > .sr-kpi.is-rejected strong {
   color: #8f2536 !important;
 }
+
+/* === KEEP ALL KPI CARDS 100% STATIC === */
+.ach-kpi,
+.ach-kpi:hover,
+.ac-kpis > div,
+.ac-kpis > div:hover,
+.market-summary > div,
+.market-summary > div:hover,
+.mail-kpis > div,
+.mail-kpis > div:hover,
+.sr-kpis > div,
+.sr-kpis > div:hover {
+  transform: none !important;
+  animation: none !important;
+}
