@@ -2201,3 +2201,24 @@ tbody tr:nth-last-child(-n+2) .mk-match-hover:focus-within .mk-match-popover {
   color: #0284c7;
   opacity: .85;
 }
+
+/* === UNIFORM ATTACHMENT PILL SIZE === */
+.mk-file-chip {
+  width: 155px;
+  height: 32px;
+  max-width: 155px;
+  padding: 0 .65rem;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.mk-file-chip-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  direction: ltr;
+}
