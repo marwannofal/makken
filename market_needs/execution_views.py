@@ -169,7 +169,7 @@ def assignment(request, pk):
                 proposal = form.proposal()
                 if is_running:
                     if proposal["status"] == ExecutionStatus.NEW:
-                        raise ExecutionConflict("لا يمكن إعادة بطاقة «تحت التنفيذ» إلى حالة «جديد»؛ يمكنك فقط الانتقال إلى «مكتمل التنفيذ».")
+                        raise ExecutionConflict("لا يمكن إعادة بطاقة «تحت التنفيذ» إلى حالة «جاهز للتنفيذ»؛ يمكنك فقط الانتقال إلى «مكتمل التنفيذ».")
                     if set(proposal["providers"]) != set(selected_p) or set(proposal["employers"]) != set(selected_e):
                         raise ExecutionConflict("مزودو التدريب وجهات التوظيف مقفلون بعد بدء التنفيذ؛ يمكنك فقط تعديل الحالة إلى «مكتمل التنفيذ».")
                 validate_selection(need, proposal["status"], proposal["providers"], proposal["employers"], selected_p, selected_e, actor=request.user)

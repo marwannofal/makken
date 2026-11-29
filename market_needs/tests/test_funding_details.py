@@ -357,6 +357,23 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         self.assertContains(res, "mk-inline-state is-care")
 
 
+    def test_batch2_working_lock_modal_tables_and_execution_labels(self):
+        from market_needs.models import NeedStatus
+        from market_needs.execution_models import ExecutionStatus
+        self.assertEqual(ExecutionStatus.NEW.label, "جاهز للتنفيذ")
+        need = self.create_need()
+        need.status = NeedStatus.WORKING
+        need.save(update_fields=["status"])
+        edit_res = self.client.get(reverse("market_needs:edit", args=[need.pk]))
+        self.assertEqual(edit_res.status_code, 200)
+        self.assertContains(edit_res, 'data-financial-locked="1"')
+        det_res = self.client.get(reverse("market_needs:index") + f"?detail={need.pk}")
+        self.assertEqual(det_res.status_code, 200)
+        self.assertNotContains(det_res, "قيمة الدعم الفعلي")
+        self.assertNotContains(det_res, "نسبة التغطية")
+        self.assertContains(det_res, "نوع الرعاية")
+
+
 class FundingMigrationTests(MarketFixtures, TransactionTestCase):
     def setUp(self):
         pass  # Historical models are prepared after rolling back this migration.

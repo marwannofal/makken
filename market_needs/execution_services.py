@@ -88,7 +88,7 @@ def save_execution(*, need_id, expected_version, expected_need_version, nonce, d
             raise ExecutionConflict("اكتمل تنفيذ هذه البطاقة، ولا يمكن تعديل بيانات التنفيذ أو الجهات المرتبطة بها.")
         if execution and execution.status == ExecutionStatus.RUNNING:
             if status == ExecutionStatus.NEW:
-                raise ExecutionConflict("لا يمكن إعادة بطاقة «تحت التنفيذ» إلى حالة «جديد»؛ يمكنك فقط الانتقال إلى «مكتمل التنفيذ».")
+                raise ExecutionConflict("لا يمكن إعادة بطاقة «تحت التنفيذ» إلى حالة «جاهز للتنفيذ»؛ يمكنك فقط الانتقال إلى «مكتمل التنفيذ».")
         if (execution.version if execution else 0) != expected_version or need.version != expected_need_version:
             raise ExecutionConflict("حُفظ تعديل أحدث أثناء عملك. حدّث الصفحة وراجع البيانات قبل الحفظ.")
         total = need.sponsorships.filter(status=SponsorshipStatus.APPROVED).aggregate(value=Sum("amount"))["value"] or 0

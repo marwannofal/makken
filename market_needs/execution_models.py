@@ -6,7 +6,7 @@ from django.db import models
 
 
 class ExecutionStatus(models.TextChoices):
-    NEW = "new", "جديد"
+    NEW = "new", "جاهز للتنفيذ"
     RUNNING = "running", "تحت التنفيذ"
     COMPLETE = "complete", "مكتمل التنفيذ"
 
