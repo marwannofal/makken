@@ -1,6 +1,1 @@
-"use strict";
-document.querySelectorAll("[data-development-filter]").forEach((select) => {
-  select.addEventListener("change", () => {
-    if (select.form) select.form.requestSubmit();
-  });
-});
+// Filter changes wait for explicit click on «بحث» (no auto-submit on change).

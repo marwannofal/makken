@@ -52,7 +52,7 @@
           {% include 'access_control/_field.html' with field=filter_form.date_to %}
         </div>
         <div class="dash-filter-actions">
-          <button class="button button-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>تطبيق الفلاتر</button><a class="button button-secondary" href="{% url 'core:dashboard' %}">إعادة ضبط</a>
+          <button class="button button-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>بحث</button><a class="button button-secondary" href="{% url 'core:dashboard' %}">مسح</a>
         </div>
         <p class="dash-filter-note">المؤشرات الأساسية تصف الحالة الحالية للبطاقات المنشأة خلال الفترة المختارة. رسوم اعتماد الدعم واكتمال التنفيذ تستخدم تاريخ الحدث نفسه. جميع الحدود بتوقيت الرياض.</p><p class="dash-filter-note" data-filter-message role="status"></p>
       </form>
