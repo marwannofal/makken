@@ -114,3 +114,37 @@
     toggles.forEach(btn => setGroupState(btn, false));
   });
 })();
+
+/* === PASSWORD EYE TOGGLE === */
+(function(){
+  const EYE_OPEN = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    if (input.dataset.pwEyeMounted === '1') return;
+    input.dataset.pwEyeMounted = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'mk-pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    input.classList.add('mk-pw-input');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mk-pw-eye';
+    btn.setAttribute('aria-label', 'إظهار كلمة المرور');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.title = 'إظهار كلمة المرور';
+    btn.innerHTML = EYE_OPEN;
+    wrap.appendChild(btn);
+
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      btn.title = show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
+      btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+      input.focus();
+    });
+  });
+})();

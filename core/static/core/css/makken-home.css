@@ -1548,3 +1548,43 @@ html, body {
   border: 1px solid #fecaca !important;
   font-weight: 700;
 }
+
+/* === PASSWORD EYE TOGGLE STYLES === */
+.mk-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.mk-pw-wrap .mk-pw-input {
+  width: 100%;
+  padding-inline-end: 2.75rem !important;
+}
+.mk-pw-eye {
+  position: absolute;
+  inset-inline-end: .45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.mk-pw-eye:hover {
+  background: #ebf4f8;
+  color: #005477;
+}
+.mk-pw-eye svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
