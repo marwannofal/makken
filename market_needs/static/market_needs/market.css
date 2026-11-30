@@ -4,7 +4,8 @@
   display:flex;
   gap:10px;
   flex-wrap:wrap;
-  align-items:center
+  align-items:center;
+  margin-block: 22px;
 }
 
 .market-page-actions .button svg,.market-money img {
