@@ -444,13 +444,13 @@
   margin: 0;
   font-size: 11px;
   line-height: 2;
-  color: #6d818b;
+  color: black;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .empty-description {
-  color: #99a5aa;
+  color: black;
 }
 
 .employment-label {
