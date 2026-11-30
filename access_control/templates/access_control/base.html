@@ -27,6 +27,7 @@
       {% endblock %}
       </p>
     </div>
+    {% block access_actions %}{% endblock %}
   </section>
   {% if error %}
     <p class="feedback feedback-error" role="alert">{{ error }}</p>

@@ -8,6 +8,17 @@
   <link rel="stylesheet" href="{% static 'levels/levels.css' %}?v=20261121-blue6">
   {% include "core/partials/settings_filters_assets.html" %}
 {% endblock %}
+{% block access_heading %}
+  إدارة الهيكل التنظيمي
+{% endblock %}
+{% block access_description %}
+  إدارة الإدارات والوحدات في الهيكل التنظيمي وحالة تفعيلها في مكان واحد.
+{% endblock %}
+{% block access_actions %}
+  {% if can_add %}
+    <div class="page-intro-actions"><a href="?{% if settings_filter_query %}{{ settings_filter_query }}&amp;{% endif %}edit=new" class="button button-primary add-level"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة إدارة</a></div>
+  {% endif %}
+{% endblock %}
 {% block access_content %}
   {% include "core/partials/settings_filters.html" %}
   <section class="states-card levels-card" aria-labelledby="table-heading">
@@ -20,9 +31,6 @@
         <span class="fixed-tag">
           {% include "core/partials/record_count.html" with record_count=page_obj.paginator.count only %}
         </span>
-        {% if can_add %}
-          <a href="?{% if settings_filter_query %}{{ settings_filter_query }}&amp;{% endif %}edit=new" class="button button-primary add-level"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة إدارة</a>
-        {% endif %}
       </div>
     </header>
     <table class="states-table levels-table">
