@@ -60,7 +60,7 @@ def _stale():
 def index(request):
     name = request.user.get_short_name() or request.user.get_username()
     add_snapshot = _sign({"operation": "add"}, request.user)
-    context = {"page_heading": "إدارة بنود الاتفاقية", "active_page": "agreement_clauses", "display_name": name, "avatar_initial": name[:1], "add_snapshot": add_snapshot}
+    context = {"page_heading": "إدارة بنود الشراكة", "active_page": "agreement_clauses", "display_name": name, "avatar_initial": name[:1], "add_snapshot": add_snapshot}
     context["editor_form"] = AgreementClauseForm(initial={"operation": "add", "snapshot": add_snapshot, "is_active": "1"})
     status = 200
     try:

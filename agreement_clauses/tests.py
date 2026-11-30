@@ -53,7 +53,7 @@ class AgreementClauseTests(MarketFixtures, TestCase):
     def test_catalog_mirrors_expense_approval_and_preserves_referenced_clauses(self):
         url = reverse("agreement_clauses:index")
         initial = self.client.get(url)
-        self.assertContains(initial, "إدارة بنود الاتفاقية")
+        self.assertContains(initial, "إدارة بنود الشراكة")
         self.assertContains(initial, "expense_items/expense_items.js")
         self.assertNotContains(initial, "__ASSET")
         preview = self.client.post(url, {"action": "preview", "operation": "add",
