@@ -140,7 +140,8 @@ def user_editor(request,pk=None):
         except services.Conflict as error:context['error']=str(error);status=409
         except (IntegrityError,OperationalError):context['error']='تعارضت البيانات مع تحديث آخر أو اسم/بريد مستخدم. لم يُحفظ تغيير جزئي.';status=409
     from .employee_agreements import employee_agreements_summary
-    context.update(target_user=target,form=form,matrix_rows=matrix(form,target),operations=Operation.choices,role_catalog=role_catalog(),status_token=token(request,'user','status',target) if target else None,employee_agreements=employee_agreements_summary(target) if target else [])
+    dept_tree=[{'id':getattr(d,'pk'),'name':getattr(d,'name')+('' if d.is_active else ' (غير نشط)'),'parent_id':d.parent_id} for d in form.fields['department'].queryset.order_by('id')]
+    context.update(dept_tree=dept_tree,target_user=target,form=form,matrix_rows=matrix(form,target),operations=Operation.choices,role_catalog=role_catalog(),status_token=token(request,'user','status',target) if target else None,employee_agreements=employee_agreements_summary(target) if target else [])
     return finish(request,'user_editor.html',context,status)
 
 

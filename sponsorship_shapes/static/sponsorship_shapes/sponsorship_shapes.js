@@ -23,6 +23,8 @@
     form.elements.namedItem("snapshot").value = link.dataset.snapshot;
     form.elements.namedItem("name").value = edit ? link.dataset.name : "";
     form.elements.namedItem("description").value = edit ? link.dataset.description : "";
+    const kVal = edit ? (link.dataset.kind || "in_kind") : "in_kind";
+    form.querySelectorAll('input[name="kind"]').forEach(cb => { cb.checked = (kVal === "both") || (cb.value === kVal); });
     form.elements.namedItem("is_employment").value = edit ? link.dataset.employment : "0";
     form.elements.namedItem("is_active").value = edit ? link.dataset.active : "1";
     form.querySelector("[data-editor-title]").textContent = edit ? "تعديل شكل الرعاية" : "إضافة شكل رعاية جديد";

@@ -92,6 +92,8 @@ class MarketFixtures:
             from partnerships.models import PartnershipType
             pt = PartnershipType.objects.filter(is_active=True).first() or PartnershipType.objects.create(name='اتفاقية تعاون', is_active=True)
             data['agreement_type'] = str(pt.pk)
+        elif record.partnership.development_state_id != 'capability' and 'contract_doc_type' not in data:
+            data['contract_doc_type'] = 'عقد رعاية'
         try:
             remaining=Decimal(amount)
             for line in expense_funding(need):

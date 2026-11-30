@@ -232,6 +232,17 @@ class FollowupForm(forms.Form):
     amount = SARAmountField(label="قيمة الدعم المعتمد", required=False)
     support_percent = MoneyField(label="نسبة الدعم في الرعاية %", required=False, min_value=Decimal(".01"), max_value=Decimal("100"), max_digits=5, decimal_places=2)
     agreement_type = forms.ModelChoiceField(label="نوع الاتفاقية", queryset=None, required=False, empty_label="اختر نوع الاتفاقية")
+    contract_doc_type = forms.ChoiceField(
+        label="نوع المستند",
+        choices=[
+            ("", "اختر نوع المستند"),
+            ("عقد رعاية", "عقد رعاية"),
+            ("ملحق عقد رعاية", "ملحق عقد رعاية"),
+            ("أمر تغيير", "أمر تغيير"),
+        ],
+        required=False,
+        widget=forms.Select(attrs={"data-market-select": ""}),
+    )
     rejection_reason = forms.CharField(label="سبب الرفض", required=False, max_length=2000, widget=forms.Textarea(attrs={"rows": 3}), validators=[validate_description])
     attachments = OptionalAttachments(label="مستندات إثبات الدعم", required=False, widget=MultipleAttachmentInput(attrs={"accept": ".pdf,.png,.jpg,.jpeg"}))
 
@@ -266,6 +277,10 @@ class FollowupForm(forms.Form):
             operation == "approve" and record is not None and getattr(record.partnership, "development_state_id", None) == DevelopmentState.CAPABILITY
         )
         self.fields["agreement_type"].required = self.is_capability_promotion
+        self.is_willingness_doc = bool(
+            operation == "approve" and record is not None and getattr(record.partnership, "development_state_id", None) != DevelopmentState.CAPABILITY
+        )
+        self.fields["contract_doc_type"].required = self.is_willingness_doc
         self.fields["rejection_reason"].required = operation == "reject"
         for name, field in self.fields.items():
             field.error_messages["required"] = "هذا الحقل مطلوب."
@@ -315,6 +330,8 @@ class FollowupForm(forms.Form):
                     self.add_error("amount", "أدخل نسبة الدعم أو مبلغ المساهمة.")
             if self.is_capability_promotion and not data.get("agreement_type"):
                 self.add_error("agreement_type", "اختر نوع الاتفاقية للترقية التلقائية من قدرة إلى رعاية.")
+            if self.is_willingness_doc and not data.get("contract_doc_type"):
+                self.add_error("contract_doc_type", "اختر نوع المستند.")
         if self.need is not None:
             allowed = {line.allocation_field_name for line in self.allocation_lines}
             if any(name.startswith("allocation_") and name not in allowed for name in self.data):

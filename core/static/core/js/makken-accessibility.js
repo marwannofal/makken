@@ -420,7 +420,7 @@
     const helpBox = document.createElement('div');
     helpBox.className = 'mk-a11y-help-box';
     helpBox.hidden = true;
-    helpBox.textContent = 'تُحفظ تفضيلات إمكانية الوصول تلقائيًا في متصفحك وتستمر عبر جميع صفحات منصة مكّن. يمكنك فتح القائمة أو إغلاقها بسرعة عبر الاختصار Alt+A، أو العودة للوضع الافتراضي عبر زر «إعادة تعيين الإعدادات».';
+    helpBox.textContent = 'تُحفظ تفضيلات إمكانية الوصول تلقائيًا في متصفحك وتستمر عبر جميع صفحات قاعدة بيانات مكن. يمكنك فتح القائمة أو إغلاقها بسرعة عبر الاختصار Alt+A، أو العودة للوضع الافتراضي عبر زر «إعادة تعيين الإعدادات».';
     helpBtn.addEventListener('click', () => {
       helpBox.hidden = !helpBox.hidden;
       helpBtn.setAttribute('aria-expanded', String(!helpBox.hidden));

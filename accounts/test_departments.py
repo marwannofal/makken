@@ -137,5 +137,5 @@ class DepartmentLookupTests(TestCase):
         self.assertEqual(dept_page.status_code, 200)
         self.assertEqual(dept_page.context['active_page'], 'access_control')
         self.assertEqual(dept_page.context['access_tab'], 'departments')
-        self.assertContains(dept_page, 'class="ac-tabs"')
+        self.assertContains(dept_page, 'إدارة الهيكل التنظيمي')
         self.assertNotContains(dept_page, 'data-management-group" open')

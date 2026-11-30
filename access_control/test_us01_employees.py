@@ -56,7 +56,7 @@ class EmployeeManagementUS01Tests(TestCase):
                 'port': 587,
                 'security': 'starttls',
                 'sender': 'noreply@makken.menatech.edu.jo',
-                'sender_name': 'منصة مكّن',
+                'sender_name': 'قاعدة بيانات مكن',
                 'username': '',
                 'secret': '',
             },
@@ -131,15 +131,15 @@ class EmployeeManagementUS01Tests(TestCase):
         self.assertEqual(self.client.post('/login', {'username': 'saud.emp', 'password': 'TempPass!2026'}).status_code, 302)
         blocked = self.client.get(reverse('partnerships:index'))
         self.assertEqual(blocked.status_code, 302)
-        self.assertEqual(blocked.url, reverse('accounts:profile'))
+        self.assertEqual(blocked.url, '/profile/password/')
 
-        profile_page = self.client.get(reverse('accounts:profile'))
+        profile_page = self.client.get('/profile/password/')
         self.assertEqual(profile_page.status_code, 200)
         self.assertContains(profile_page, 'data-must-change-password-toast')
 
         # Changing password clears must_change_password and restores RBAC-scoped access
         pw_snap = profile_page.context['password_form']['snapshot'].value()
-        pw_res = self.client.post(reverse('accounts:profile'), {
+        pw_res = self.client.post('/profile/password/', {
             'action': 'password',
             'snapshot': pw_snap,
             'old_password': 'TempPass!2026',

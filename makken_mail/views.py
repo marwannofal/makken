@@ -231,7 +231,7 @@ def smtp_test(request):
 
 def preview_values():
     return {'title': 'رسالة اختبار البريد الإلكتروني', 'recipient_name': 'مستخدم مكّن',
-            'description': 'هذه رسالة اختبار للتأكد من إعدادات البريد الإلكتروني في منصة مكّن.',
+            'description': 'هذه رسالة اختبار للتأكد من إعدادات البريد الإلكتروني في قاعدة بيانات مكن.',
             'details': [('نوع الرسالة', 'اختبار الاتصال'), ('المنصة', 'مكّن')],
             'link': message_link(reverse('accounts:login'))}
 

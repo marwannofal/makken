@@ -28,6 +28,8 @@ class FundingDetailsTests(MarketFixtures, TestCase):
             from partnerships.models import PartnershipType
             pt = PartnershipType.objects.filter(is_active=True).first() or PartnershipType.objects.create(name="اتفاقية تعاون", is_active=True)
             data = {**data, "agreement_type": str(pt.pk)}
+        elif operation == "approve" and record.partnership.development_state_id != "capability" and "contract_doc_type" not in data:
+            data = {**data, "contract_doc_type": "عقد رعاية"}
         if files is None:
             files = {"attachments": [self.png()]} if operation == "approve" else {}
         return services.followup(need.pk, need.version, record.pk, record.version, operation, data, files, actor or self.user)
@@ -186,12 +188,12 @@ class FundingDetailsTests(MarketFixtures, TestCase):
     def test_nojs_percentage_and_allocation_approval(self):
         need = self.create_need(); record = self.attach(need, self.organization()); path=f"/market-needs/{need.pk}/sponsors/"
         response=self.client.get(path,{"record":record.pk,"operation":"approve"})
-        result=self.client.post(path,self.allocation_data(need,["15","10"],support_percent="25",snapshot=response.context['followup_snapshot'],attachments=self.png()))
+        result=self.client.post(path,self.allocation_data(need,["15","10"],support_percent="25",contract_doc_type="عقد رعاية",snapshot=response.context['followup_snapshot'],attachments=self.png()))
         self.assertEqual(result.status_code,302);record.refresh_from_db();self.assertEqual(record.amount,25)
 
     def test_table_headers_follow_requested_order_and_extra_data_remains(self):
         need=self.create_need(); record=self.attach(need,self.organization())
-        response=self.client.get('/market-needs/')
+        response=self.client.get('/market-needs/sponsors-engine/')
         headers=['حاجة السوق','القطاع','التخصص','البرنامج التدريبي','حالة الدعم','نوع الرعاية','عدد المتدربين','تكلفة البرنامج','نوع التدريب','الإجراء']
         html=response.content.decode();positions=[html.index(f'<th scope="col">{text}</th>') for text in headers]
         self.assertEqual(positions,sorted(positions));self.assertContains(response,need.number)
@@ -271,7 +273,7 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         det = self.client.get(reverse("market_needs:index") + f"?detail={need.pk}")
         self.assertEqual(det.status_code, 200)
         det_names = [r.partnership.name for r in det.context["detail"].visible_sponsorships]
-        self.assertEqual(set(det_names), {"جهة معتمدة بالكامل", "جهة مرفوضة"})
+        self.assertEqual(set(det_names), {"جهة معتمدة بالكامل"})
         self.assertContains(det, "عدم ملاءمة الميزانية")
 
 
@@ -352,7 +354,7 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         self.attach(need2, org2)
         res = self.client.get(reverse("market_needs:followup", args=[need2.pk]) + "?states=capability&scopes=local")
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, "mk-match-criteria-pills")
+        self.assertContains(res, "mk-match-popover")
         self.assertContains(res, "mk-inline-state is-capability")
         self.assertContains(res, "mk-inline-state is-care")
 

@@ -16,6 +16,7 @@ from django.core import signing
 from django.core.paginator import Paginator
 from core.pagination import resolve_page_size
 from django.db import IntegrityError, transaction
+from accounts.models import Department
 from django.db.models import Q, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import Http404, JsonResponse
@@ -142,7 +143,7 @@ def _catalog(item):
     return {
         "sectors": list(Sector.objects.filter(Q(is_active=True) | Q(pk__in=sector_ids)).values("id", "name", "is_active")),
         "specializations": list(Specialization.objects.filter(Q(is_active=True) | Q(pk__in=spec_ids)).values("id", "name", "sector_id", "is_active")),
-        "shapes": list(SponsorshipShape.objects.filter(Q(is_active=True) | Q(pk__in=shape_ids)).values("id", "name", "description", "is_active")),
+        "shapes": list(SponsorshipShape.objects.filter(Q(is_active=True) | Q(pk__in=shape_ids)).values("id", "name", "description", "kind", "is_active")),
         "entities": list(Entity.objects.filter(Q(is_active=True) | Q(pk=item.entity_id if item else None)).values("id", "name", "entity_type", "is_active")),
         "countries": [{"id": code, "dial": "+" + str(phonenumbers.country_code_for_region(code))} for code in sorted(phonenumbers.SUPPORTED_REGIONS - {"IL"})],
     }
@@ -478,6 +479,10 @@ def editor(request, pk=None, initial_state=DevelopmentState.CAPABILITY):
         teams_error=teams_error,
         clause_catalog_data=clause_catalog(item),
     )
+    context['dept_tree'] = [
+        {'id': getattr(d, 'pk'), 'name': getattr(d, 'name') + ('' if d.is_active else ' (غير نشط)'), 'parent_id': d.parent_id}
+        for d in Department.objects.all().order_by('id')
+    ]
     return add_login_headers(render(request, "partnerships/editor.html", context, status=status))
 
 

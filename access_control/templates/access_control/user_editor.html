@@ -1,4 +1,9 @@
 {% extends "access_control/base.html" %}
+{% load static %}
+{% block access_head %}
+  <link rel="stylesheet" href="{% static 'access_control/dept_cascade.css' %}?v=20261130-2">
+  <script src="{% static 'access_control/dept_cascade.js' %}?v=20261130-2" defer></script>
+{% endblock %}
 {% block access_content %}
   <form method="post" data-ac-confirm="تأكيد حفظ الحساب والأدوار والصفحات والمناطق والصلاحيات؟ تسري التغييرات فورًا على الطلبات التالية." data-ac-dirty data-user-editor{% if target_user.is_superuser %} data-superuser="1"{% endif %}>
     {% csrf_token %}
@@ -32,7 +37,10 @@
         {% include 'access_control/_field.html' with field=form.email %}
         {% include 'access_control/_field.html' with field=form.is_active %}
         {% include 'access_control/_field.html' with field=form.city %}
-        {% include 'access_control/_field.html' with field=form.department %}
+        <div class="ac-dept-cascade" data-dept-cascade>
+          {% include 'access_control/_field.html' with field=form.department %}
+          <div class="ac-dept-levels" data-dept-levels></div>
+        </div>
         {% include 'access_control/_field.html' with field=form.must_change_password %}
         {% if not target_user %}
           {% include 'access_control/_field.html' with field=form.send_welcome_email %}
@@ -130,4 +138,5 @@
     </section>
   {% endif %}
   {{ role_catalog|json_script:'ac-role-catalog' }}
+  {{ dept_tree|json_script:'ac-dept-tree' }}
 {% endblock %}

@@ -27,7 +27,7 @@ class CeleryMailDispatchTests(TestCase):
                 "port": 465,
                 "security": "tls",
                 "sender": "noreply@menatech.edu.jo",
-                "sender_name": "منصة مكّن",
+                "sender_name": "قاعدة بيانات مكن",
             },
         )
 

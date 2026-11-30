@@ -551,12 +551,30 @@
   }
   entityType.addEventListener('change', filterEntities);
   filterEntities();
-  const sectorSelect = $('#offering-sector'), specsSelect = $('#offering-specializations'), shapeSelect = $('#offering-shape');
+  const sectorSelect = $('#offering-sector'), specsSelect = $('#offering-specializations'), shapeKindSelect = $('#offering-shape-kind'), shapeWrap = $('[data-offering-shape-wrap]'), shapeSelect = $('#offering-shape');
   catalog.sectors.forEach(sector => sectorSelect.add(new Option(sector.name + (sector.is_active ? '' : ' (غير نشط)'), sector.id)));
-  catalog.shapes.forEach(shape => shapeSelect.add(new Option(shape.name + (shape.is_active ? '' : ' (غير نشط)'), shape.id)));
   enhance(sectorSelect, 'اختر القطاع');
   enhance(specsSelect, 'اختر التخصص');
+  enhance(shapeKindSelect, 'اختر نوع شكل الرعاية');
   enhance(shapeSelect, 'اختر شكل الرعاية');
+  function filterShapes(selectedShapeId = '') {
+    const chosenKind = shapeKindSelect ? shapeKindSelect.value : '';
+    shapeSelect.replaceChildren(new Option('اختر شكل الرعاية', ''));
+    if (shapeWrap) shapeWrap.hidden = !chosenKind;
+    if (chosenKind) {
+      catalog.shapes.filter(shape => shape.kind === chosenKind).forEach(shape => {
+        const opt = new Option(shape.name + (shape.is_active ? '' : ' (غير نشط)'), shape.id);
+        if (selectedShapeId && String(shape.id) === String(selectedShapeId)) opt.selected = true;
+        shapeSelect.add(opt);
+      });
+      shapeSelect.value = selectedShapeId ? String(selectedShapeId) : '';
+    } else {
+      shapeSelect.value = '';
+    }
+    controls.get(shapeSelect).update();
+    $('#offering-description').value = catalog.shapes.find(s => String(s.id) === shapeSelect.value)?.description || '';
+  }
+  if (shapeKindSelect) shapeKindSelect.addEventListener('change', () => filterShapes(''));
   function filterSpecs(selected = []) {
     specsSelect.replaceChildren(new Option('اختر التخصص', ''));
     catalog.specializations.filter(spec => String(spec.sector_id) === sectorSelect.value).forEach(spec => {
@@ -597,11 +615,14 @@
     lineForm.reset();
     lineError.textContent = '';
     sectorSelect.value = row ? String(row.sector) : '';
-    shapeSelect.value = row ? String(row.shape) : '';
     controls.get(sectorSelect).update();
-    controls.get(shapeSelect).update();
     filterSpecs(row?.specializations || []);
-    $('#offering-description').value = catalog.shapes.find(s => String(s.id) === shapeSelect.value)?.description || '';
+    const matchedShape = row ? catalog.shapes.find(s => String(s.id) === String(row.shape)) : null;
+    if (shapeKindSelect) {
+      shapeKindSelect.value = matchedShape?.kind || '';
+      controls.get(shapeKindSelect).update();
+    }
+    filterShapes(row ? String(row.shape) : '');
     const activeRadio = $(`input[name=offering_active][value="${row && !row.is_active ? '0' : '1'}"]`, lineForm);
     if (activeRadio) activeRadio.checked = true;
   }

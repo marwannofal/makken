@@ -23,9 +23,16 @@ def validate_description(value):
         raise ValidationError("أدخل وصفًا واضحًا دون وسوم أو محارف تحكم.")
 
 
+class SponsorshipKind(models.TextChoices):
+    CASH = "cash", "نقدي"
+    IN_KIND = "in_kind", "عيني"
+    BOTH = "both", "نقدي + عيني"
+
+
 class SponsorshipShape(models.Model):
     name = models.CharField("شكل الرعاية", max_length=200, validators=[validate_name])
     description = models.TextField("وصف شكل الرعاية", blank=True, default="", max_length=2000, validators=[validate_description, MaxLengthValidator(2000)])
+    kind = models.CharField("النوع", max_length=12, choices=SponsorshipKind.choices, default=SponsorshipKind.IN_KIND)
     is_employment = models.BooleanField("هل الرعاية توظيف؟", default=False)
     name_key = models.CharField(max_length=600, editable=False)
     is_active = models.BooleanField("نشط", default=True)

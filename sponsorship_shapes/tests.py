@@ -42,7 +42,7 @@ class SponsorshipShapesTests(TestCase):
             snapshot = self.row(pk)[f"{operation}_snapshot"]
         if description is None:
             description = SponsorshipShape.objects.get(pk=pk).description if pk else ""
-        return self.client.post(self.url, {"action": "preview", "operation": operation, "snapshot": snapshot, "name": name, "description": description, "is_employment": employment, "is_active": active})
+        return self.client.post(self.url, {"action": "preview", "operation": operation, "snapshot": snapshot, "name": name, "description": description, "kind": ["in_kind"], "is_employment": employment, "is_active": active})
 
     def confirm(self, response):
         return self.client.post(self.url, {"action": "confirm", "token": response.context["pending"]["token"]})
@@ -164,7 +164,7 @@ class SponsorshipShapesTests(TestCase):
         client.force_login(self.user)
         page = client.get(self.url)
         snapshot = page.context["add_snapshot"]
-        data = {"action": "preview", "operation": "add", "snapshot": snapshot, "name": "CSRF test", "is_employment": "0", "is_active": "1"}
+        data = {"action": "preview", "operation": "add", "snapshot": snapshot, "name": "CSRF test", "kind": ["in_kind"], "is_employment": "0", "is_active": "1"}
         self.assertEqual(client.post(self.url, data).status_code, 403)
         csrf = client.cookies["csrftoken"].value
         response = client.post(self.url, {**data, "csrfmiddlewaretoken": csrf})
@@ -304,6 +304,6 @@ class SponsorshipShapesTests(TestCase):
                 if tag == "tr": self.row = False
         response = self.client.get(self.url)
         parser = Cells(); parser.feed(response.content.decode())
-        self.assertEqual(parser.count, 5)
+        self.assertEqual(parser.count, 6)
         self.assertNotContains(response, '<script>alert("x")</script>')
         self.assertContains(response, "&lt;script&gt;")

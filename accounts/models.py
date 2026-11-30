@@ -17,6 +17,14 @@ class Department(models.Model):
         choices=DepartmentKind.choices,
         default=DepartmentKind.DEPARTMENT,
     )
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='children',
+        verbose_name='يتبع لـ',
+    )
     is_active = models.BooleanField('نشط', default=True)
     revision = models.PositiveIntegerField(default=1, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)

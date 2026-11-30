@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import SponsorshipShape, normalize_name, validate_name, normalize_description, validate_description
+from .models import SponsorshipKind, SponsorshipShape, normalize_name, validate_name, normalize_description, validate_description
 
 
 class SponsorshipShapeForm(forms.Form):
@@ -15,6 +15,12 @@ class SponsorshipShapeForm(forms.Form):
         label="وصف شكل الرعاية", required=False, max_length=2000, validators=[validate_description],
         error_messages={"max_length": "الوصف يجب ألا يتجاوز 2000 حرف."},
         widget=forms.Textarea(attrs={"id": "sponsorship-shape-description", "rows": "4", "placeholder": "اكتب وصفًا مختصرًا لشكل الرعاية", "dir": "auto", "aria-describedby": "description-help description-error"}),
+    )
+    kind = forms.MultipleChoiceField(
+        label="النوع",
+        choices=[("cash", "نقدي"), ("in_kind", "عيني")],
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": "اختر نقدي أو عيني (أو كلاهما).", "invalid_choice": "اختر نقدي أو عيني فقط."},
     )
     is_employment = forms.ChoiceField(
         label="هل الرعاية توظيف؟", choices=[("1", "نعم"), ("0", "لا")], widget=forms.RadioSelect,
@@ -46,6 +52,16 @@ class SponsorshipShapeForm(forms.Form):
         if len(value) > 2000:
             raise forms.ValidationError("الوصف يجب ألا يتجاوز 2000 حرف.")
         return value
+
+    def clean_kind(self):
+        selected = set(self.cleaned_data.get("kind") or [])
+        if selected == {"cash", "in_kind"}:
+            return SponsorshipKind.BOTH
+        if selected == {"cash"}:
+            return SponsorshipKind.CASH
+        if selected == {"in_kind"}:
+            return SponsorshipKind.IN_KIND
+        raise forms.ValidationError("اختر نقدي أو عيني (أو كلاهما).")
 
     def clean(self):
         cleaned = super().clean()

@@ -46,12 +46,12 @@ def build_context(delivery, item):
     details.append(('الوقت (الرياض)', timezone.localtime(when, audit_timezone()).strftime('%d/%m/%Y %H:%M')))
     path = reverse('makken_home')
     if code == PARTNERSHIP_EXPIRY:
-        description = 'اقترب موعد انتهاء الشراكة التي تتابعها في منصة مكّن. افتح سجل الشراكة لمراجعة الإجراءات اللازمة.'
+        description = 'اقترب موعد انتهاء الشراكة التي تتابعها في قاعدة بيانات مكن. افتح سجل الشراكة لمراجعة الإجراءات اللازمة.'
         expiry = effective_expiry(item)
         details += [('الشراكة', safe_label(item.name)), ('تاريخ نهاية الشراكة', expiry.isoformat() if expiry else '—')]
         path = record_path(item, 'partnerships')
     elif code.startswith('work.') and work:
-        description = 'سُجّل تحديث على عمل تتابعه في منصة مكّن.'
+        description = 'سُجّل تحديث على عمل تتابعه في قاعدة بيانات مكن.'
         snap = delivery.work_history.snapshot if delivery.work_history else {}
         status = dict(WorkStatus.choices).get(snap.get('status'), '')
         details += [('العمل', safe_label(snap.get('title', work.title))), ('الحالة عند التحديث', status),
@@ -68,7 +68,7 @@ def build_context(delivery, item):
     elif code == 'sponsor_request.submitted':
         from partnerships.models import SponsorRegistrationRequest
         req = SponsorRegistrationRequest.objects.filter(pk=delivery.record_key).prefetch_related('administrative_regions').first()
-        description = 'تم استلام طلب تسجيل راعٍ خارجي جديد عبر النموذج العام في منصة مكّن وبانتظار المراجعة والاعتماد.'
+        description = 'تم استلام طلب تسجيل راعٍ خارجي جديد عبر النموذج العام في قاعدة بيانات مكن وبانتظار المراجعة والاعتماد.'
         if req is not None:
             regions_text = '، '.join(req.administrative_regions.values_list('name', flat=True)) or '—'
             details += [
@@ -84,7 +84,7 @@ def build_context(delivery, item):
             path = reverse('partnerships:sponsor_requests')
     elif code == 'account.regions_assigned':
         from partnerships.models import Partnership
-        description = 'تم تعيين أو تحديث نطاق المناطق المسموح لك بها في منصة مكّن، وفيما يلي ملخص الشراكات والاتفاقيات المرتبطة بنطاقك.'
+        description = 'تم تعيين أو تحديث نطاق المناطق المسموح لك بها في قاعدة بيانات مكن، وفيما يلي ملخص الشراكات والاتفاقيات المرتبطة بنطاقك.'
         subject = delivery.subject_user
         access = getattr(subject, 'makken_access', None) if subject else None
         if access and access.region_scope == 'selected':
@@ -115,13 +115,13 @@ def build_context(delivery, item):
             details.append(('منفّذ الإجراء', safe_label(delivery.actor.get_full_name() or delivery.actor.get_username())))
         path = reverse('partnerships:agreement_inquiries')
     elif code.startswith('account.') or event.module in {'accounts', 'access_control'}:
-        description = 'تم تسجيل هذا الإجراء في منصة مكّن.'
+        description = 'تم تسجيل هذا الإجراء في قاعدة بيانات مكن.'
         if code == 'account.created' and recipient.pk == delivery.subject_user_id:
-            description = 'أُنشئ حساب باسمك على منصة مكّن. يمكنك فتح صفحة الدخول والتواصل مع الإدارة لاستلام بيانات الدخول عبر القناة المعتمدة.'
+            description = 'أُنشئ حساب باسمك على قاعدة بيانات مكن. يمكنك فتح صفحة الدخول والتواصل مع الإدارة لاستلام بيانات الدخول عبر القناة المعتمدة.'
         elif code == 'account.created' and recipient.pk == delivery.actor_id:
-            description = 'تم إنشاء حساب المستخدم الذي أضفته إلى منصة مكّن بنجاح.'
+            description = 'تم إنشاء حساب المستخدم الذي أضفته إلى قاعدة بيانات مكن بنجاح.'
         elif code == 'account.edited' and recipient.pk == delivery.subject_user_id:
-            description = 'تم تحديث حسابك أو صلاحياته على منصة مكّن.'
+            description = 'تم تحديث حسابك أو صلاحياته على قاعدة بيانات مكن.'
         if recipient.is_superuser or recipient.pk in (delivery.actor_id, delivery.subject_user_id):
             if delivery.subject_user:
                 details.append(('الحساب', safe_label(delivery.subject_user.get_username())))
@@ -129,7 +129,7 @@ def build_context(delivery, item):
                 details.append(('منفّذ الإجراء', safe_label(event.actor_name)))
         path = reverse('accounts:login')
     else:
-        description = 'تم تسجيل إجراء في ' + MODULES.get(event.module, 'منصة مكّن') + '. افتح المنصة لمراجعة التفاصيل المتاحة لك.'
+        description = 'تم تسجيل إجراء في ' + MODULES.get(event.module, 'قاعدة بيانات مكن') + '. افتح المنصة لمراجعة التفاصيل المتاحة لك.'
         if item is not None:
             details.append(('السجل', safe_label(record_label(item))))
         if event.actor_id:

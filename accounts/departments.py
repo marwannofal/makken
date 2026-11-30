@@ -7,6 +7,7 @@ from django.core import signing
 from django.core.paginator import Paginator
 from core.pagination import resolve_page_size
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -27,11 +28,27 @@ PERMISSIONS = {'add': 'create', 'edit': 'edit', 'toggle': 'change_status', 'dele
 class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
-        fields = ['name', 'kind']
+        fields = ['name', 'kind', 'parent']
         widgets = {
             'name': forms.TextInput(attrs={'maxlength': '200', 'placeholder': 'أدخل اسم الإدارة أو الوحدة', 'autofocus': True}),
             'kind': forms.Select(),
+            'parent': forms.Select(),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        qs = Department.objects.all().order_by('id')
+        if self.instance and getattr(self.instance, 'pk', None):
+            blocked = {getattr(self.instance, 'pk')}
+            frontier = list(blocked)
+            while frontier:
+                kids = list(Department.objects.filter(parent_id__in=frontier).values_list('id', flat=True))
+                frontier = [k for k in kids if k not in blocked]
+                blocked.update(frontier)
+            qs = qs.exclude(pk__in=blocked)
+        self.fields['parent'].queryset = qs
+        self.fields['parent'].required = False
+        self.fields['parent'].empty_label = '— مستوى رئيسي (بدون تبعية) —'
 
     def clean_name(self):
         value = normalize_name(self.cleaned_data.get('name', ''))
@@ -58,7 +75,7 @@ def _snapshot(user, operation, item=None):
 @module_view('departments')
 @require_http_methods(['GET', 'POST'])
 def departments_index(request):
-    base_rows = Department.objects.all()
+    base_rows = Department.objects.select_related('parent').all()
     form, item, error, status = None, None, '', 200
     extra_context = {}
     operation = ''
@@ -134,7 +151,7 @@ def departments_index(request):
         status_filter = ''
     filtered = base_rows
     if q:
-        filtered = filtered.filter(name__icontains=q)
+        filtered = filtered.filter(Q(name__icontains=q) | Q(parent__name__icontains=q))
     if status_filter == '1':
         filtered = filtered.filter(is_active=True)
     elif status_filter == '0':

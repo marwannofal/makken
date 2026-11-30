@@ -275,10 +275,10 @@ def _send_submission_receipt_email(req):
         if not config or not config.enabled or not ready(config):
             return 'smtp_disabled'
         context = {
-            'title': 'تأكيد استلام طلب تسجيل الراعي في منصة مكّن',
+            'title': 'تأكيد استلام طلب تسجيل الراعي في قاعدة بيانات مكن',
             'recipient_name': req.representative,
             'description': (
-                f'شكرًا لتواصلكم مع منصة مكّن. تم استلام طلب تسجيل الجهة ({req.name}) بنجاح، '
+                f'شكرًا لتواصلكم مع قاعدة بيانات مكن. تم استلام طلب تسجيل الجهة ({req.name}) بنجاح، '
                 'وهو الآن قيد المراجعة لدى الفريق المختص وسيتم إشعاركم عبر البريد الإلكتروني فور البت في الطلب.'
             ),
             'details': [
@@ -308,9 +308,9 @@ def _send_decision_email(req, approved):
             return
         if approved:
             context = {
-                'title': 'اعتماد طلب تسجيل الراعي في منصة مكّن',
+                'title': 'اعتماد طلب تسجيل الراعي في قاعدة بيانات مكن',
                 'recipient_name': req.representative,
-                'description': f'يسعدنا إبلاغكم باعتماد طلب تسجيل الجهة ({req.name}) في منصة مكّن وإدراجها في سجل الشراكات.',
+                'description': f'يسعدنا إبلاغكم باعتماد طلب تسجيل الجهة ({req.name}) في قاعدة بيانات مكن وإدراجها في سجل الشراكات.',
                 'details': [
                     ('رقم الطلب', req.reference_code),
                     ('اسم الجهة', req.name),
@@ -320,7 +320,7 @@ def _send_decision_email(req, approved):
             }
         else:
             context = {
-                'title': 'تحديث حول طلب تسجيل الراعي في منصة مكّن',
+                'title': 'تحديث حول طلب تسجيل الراعي في قاعدة بيانات مكن',
                 'recipient_name': req.representative,
                 'description': f'نعتذر عن عدم اعتماد طلب تسجيل الجهة ({req.name}) في الوقت الحالي.',
                 'details': [

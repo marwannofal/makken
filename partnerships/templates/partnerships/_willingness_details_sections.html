@@ -82,8 +82,15 @@
           {{ details_form.agreement_classification.errors }}
         </div>
       </div>
-      <div class="partnership-field work-full">
-        <label for="{{ details_form.concerned_departments.id_for_label }}">{{ details_form.concerned_departments.label }}</label> {{ details_form.concerned_departments }} <p class="field-help">{{ details_form.concerned_departments.help_text }}</p>
+      <div class="partnership-field work-full mk-dept-cascade" data-mk-dept-cascade>
+        <label for="{{ details_form.concerned_departments.id_for_label }}">{{ details_form.concerned_departments.label }}</label>
+        {{ details_form.concerned_departments }}
+        <div class="mk-dept-levels" data-mk-dept-levels></div>
+        <div class="mk-dept-actions">
+          <button type="button" class="button button-secondary" data-mk-dept-add disabled>إضافة إدارة أخرى</button>
+        </div>
+        <div class="mk-dept-chips" data-mk-dept-chips></div>
+        <p class="field-help">{{ details_form.concerned_departments.help_text }}</p>
         <div class="field-error" role="alert">
           {{ details_form.concerned_departments.errors }}
         </div>

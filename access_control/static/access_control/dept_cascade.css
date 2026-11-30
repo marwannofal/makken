@@ -1,0 +1,46 @@
+/* Cascading hierarchy selector for الإدارة أو الوحدة */
+.ac-dept-cascade {
+  grid-column: 1 / -1;
+}
+
+.ac-dept-cascade.is-ready .ac-field > select,
+.ac-dept-cascade.is-ready .ac-field > .market-select {
+  display: none;
+}
+
+.ac-dept-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin-top: 8px;
+  align-items: end;
+}
+
+.ac-dept-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ac-dept-level-label {
+  font-size: 0.84rem;
+  color: var(--ink-muted, #5c6b73);
+  font-weight: 600;
+}
+
+.ac-dept-level select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color, #d0d7de);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #102a43);
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  .ac-dept-levels {
+    grid-template-columns: 1fr;
+  }
+}

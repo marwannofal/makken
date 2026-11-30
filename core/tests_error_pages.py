@@ -71,7 +71,7 @@ class ErrorPageTests(SimpleTestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, code)
-                self.assertContains(response, "منصة مكّن", status_code=code)
+                self.assertContains(response, "قاعدة بيانات مكن", status_code=code)
                 self.assertNotContains(response, "PRIVATE-", status_code=code)
 
     def test_csrf_failure_is_arabic_and_does_not_echo_reason(self):
@@ -85,7 +85,7 @@ class ErrorPageTests(SimpleTestCase):
         response = self.client.get("/method/")
         self.assertEqual(response.status_code, 405)
         self.assertEqual(response["Allow"], "POST")
-        self.assertContains(response, "منصة مكّن", status_code=405)
+        self.assertContains(response, "قاعدة بيانات مكن", status_code=405)
 
     def test_rate_limit_respects_longer_retry_after(self):
         response = self.client.get("/limited/")

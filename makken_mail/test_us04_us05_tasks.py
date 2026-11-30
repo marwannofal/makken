@@ -51,7 +51,7 @@ class WorkAssignmentsUS04US05Tests(TestCase):
             pk=1,
             defaults={
                 'enabled': True, 'host': 'smtp.example.com', 'port': 587, 'security': 'starttls',
-                'sender': 'noreply@makken.menatech.edu.jo', 'sender_name': 'منصة مكّن',
+                'sender': 'noreply@makken.menatech.edu.jo', 'sender_name': 'قاعدة بيانات مكن',
             },
         )
         for code in ('work.created', 'work.reassigned'):

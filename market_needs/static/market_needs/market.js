@@ -218,6 +218,9 @@
     const isCapPromo=approve&&followup.dataset.devState==='capability';
     const promoBox=$('[data-capability-promotion]',followup);if(promoBox)promoBox.hidden=!isCapPromo;
     const agrSel=$('#id_agreement_type',followup);if(agrSel){agrSel.disabled=!isCapPromo;agrSel.required=isCapPromo;controls.get(agrSel)?.update();}
+    const isWillDoc=approve&&followup.dataset.devState!=='capability';
+    const willBox=$('[data-willingness-doc-type]',followup);if(willBox)willBox.hidden=!isWillDoc;
+    const willSel=$('#id_contract_doc_type',followup);if(willSel){willSel.disabled=!isWillDoc;willSel.required=isWillDoc;controls.get(willSel)?.update();}
     if(allocate){const total=cents(followup.dataset.totalCost),support=cents(followup.dataset.recordAmount);$('#id_support_percent').value=total&&support!==null?amount((support*10000n+total/2n)/total):'';}
     $('#id_rejection_reason').disabled=!reject;$('#id_rejection_reason').required=reject;$('#id_attachments').disabled=!canEditAmt;
     const allowed=(followup.dataset.allowedLines||'').split(',');$$('[data-allocation-input]',followup).forEach(input=>{input.disabled=true;});

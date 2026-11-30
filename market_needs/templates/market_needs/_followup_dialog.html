@@ -41,8 +41,10 @@
         <p class="market-promo-banner"><strong>الترقية التلقائية من <span class="mk-inline-state is-capability">قدرة</span> إلى <span class="mk-inline-state is-care">رعاية</span>:</strong> اختر نوع الاتفاقية وأرفق المستندات الداعمة أدناه. سيتم إسناد العمل تلقائيًا إلى: <strong>{{ display_name }}</strong>.</p>
         {% include 'market_needs/_field.html' with field=followup_form.agreement_type %}
       </div>
-      {% include 'market_needs/_field.html' with field=followup_form.notes %}
-      <div class="partnership-field market-upload-field" data-evidence-fields{% if operation != 'approve' and operation != 'edit_approve' %} hidden{% endif %}>
+      <div data-willingness-doc-type{% if operation != 'approve' or selected_record.partnership.development_state_id == 'capability' %} hidden{% endif %}>
+        {% include 'market_needs/_field.html' with field=followup_form.contract_doc_type %}
+      </div>
+<div class="partnership-field market-upload-field" data-evidence-fields{% if operation != 'approve' and operation != 'edit_approve' %} hidden{% endif %}>
         <label for="id_attachments">المرفقات الداعمة <span class="required-mark" aria-hidden="true">*</span></label>
         <div class="market-upload-picker">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-4 4 4-4 4 4M4 15v6h16v-6"/></svg><span>اختيار ملفات أو إضافة المزيد</span>{{ followup_form.attachments }}
@@ -54,6 +56,7 @@
           {{ followup_form.attachments.errors }}
         </div>
       </div>
+      {% include 'market_needs/_field.html' with field=followup_form.notes %}
       {% include 'market_needs/_allocation_form.html' %}
       <div data-rejection-fields{% if operation != 'reject' %} hidden{% endif %}>
         {% include 'market_needs/_field.html' with field=followup_form.rejection_reason %}
