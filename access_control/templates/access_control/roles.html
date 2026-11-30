@@ -1,11 +1,13 @@
 {% extends "access_control/base.html" %}
+{% block access_actions %}
+  <div class="page-intro-actions"><a class="button button-primary" href="{% url 'access_control:role_create' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة دور</a></div>
+{% endblock %}
 {% block access_content %}
   <section class="partnership-card">
     <header class="card-heading">
       <div>
         <h2>الأدوار</h2><p class="muted">أنشئ أدوارًا مخصصة وحدّد عملياتها وصفحاتها. اسم الدور وحده لا يمنح صلاحيات إدارية.</p>
       </div>
-      <a class="button button-primary" href="{% url 'access_control:role_create' %}">إضافة دور</a>
     </header>
     <form method="get" class="ac-filters">
       <div class="partnership-field">

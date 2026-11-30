@@ -1,4 +1,7 @@
 {% extends "access_control/base.html" %}
+{% block access_actions %}
+  <div class="page-intro-actions"><a class="button button-primary" href="{% url 'access_control:user_create' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة مستخدم</a></div>
+{% endblock %}
 {% block access_content %}
   <div class="ac-kpis">
     <div>
@@ -35,7 +38,6 @@
         {% endif %}
         </p>
       </div>
-      <a class="button button-primary" href="{% url 'access_control:user_create' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة مستخدم</a>
     </div>
     <form method="get" class="ac-filters">
       <input type="hidden" name="tab" value="{{ access_tab }}">
