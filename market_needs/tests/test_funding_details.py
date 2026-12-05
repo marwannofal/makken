@@ -199,7 +199,7 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         self.assertEqual(positions,sorted(positions));self.assertContains(response,need.number)
         response=self.client.get(f'/market-needs/{need.pk}/sponsors/')
         self.assertNotContains(response, 'إسناد متابعة البطاقة')
-        for label in ['الكيان / نوعه','نطاق الكيان','مستوى']:
+        for label in ['نوع الجهة / الفرع','نطاق الجهة','مستوى']:
             self.assertContains(response,f'<th scope="col">{label}</th>',html=True)
         for label in ['تاريخ التعديل','المستخدم / التعديل']:
             self.assertNotContains(response,f'<th scope="col">{label}</th>',html=True)

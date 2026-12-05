@@ -43,7 +43,12 @@ class DevelopmentTransitionTests(TestCase):
         return response.context['pending']['token']
 
     def confirm(self, token=None):
+        from agreement_clauses.models import AgreementOption, OptionKind
+        from partnerships.models import RenewalRule
         clause, _ = AgreementClause.objects.get_or_create(name='بند اختبار التحويل', defaults={'is_active': True})
+        pstatus, _ = AgreementOption.objects.get_or_create(
+            kind=OptionKind.STATUS, name='سارية', defaults={'is_active': True}
+        )
         writer = PdfWriter(); writer.add_blank_page(width=100,height=100)
         data = BytesIO(); writer.write(data)
         return self.client.post(self.url, {
@@ -51,10 +56,15 @@ class DevelopmentTransitionTests(TestCase):
             'token': token or self.transition_preview(),
             'agreement_type': 'mou',
             'attachments': [SimpleUploadedFile('agreement.pdf', data.getvalue(), content_type='application/pdf')],
-            'clauses_json': json.dumps([{'clause_id': clause.pk, 'responsibility': Responsibility.SHARED}]),
+            'clauses_json': json.dumps([{'clause_id': getattr(clause, 'pk'), 'responsibility': Responsibility.SHARED}]),
+            'details-signed_on': '2026-01-15',
+            'details-starts_on': '2026-02-01',
+            'details-duration_months': '12',
+            'details-renewal_rule': RenewalRule.AUTOMATIC,
+            'details-partnership_status': str(getattr(pstatus, 'pk')),
             'work-title': 'متابعة تحويل الشراكة',
-            'work-assignees': [str(self.other.pk)],
-            'work-manager': str(self.user.pk),
+            'work-assignees': [str(getattr(self.other, 'pk'))],
+            'work-manager': str(getattr(self.user, 'pk')),
         })
 
     def test_preview_cancel_and_get_do_not_write(self):
@@ -144,7 +154,18 @@ class DevelopmentTransitionTests(TestCase):
         entered = self.item.development_state_at
         dates = list(self.item.development_history.values_list('state_id','entered_at'))
         path = f'/partnerships/{self.item.pk}/edit/'
-        preview = self.preview(path,representative='ممثل جديد')
+        from partnerships.models import RenewalRule
+        preview = self.preview(
+            path,
+            representative='ممثل جديد',
+            **{
+                'details-signed_on': '2026-01-15',
+                'details-starts_on': '2026-02-01',
+                'details-duration_months': '12',
+                'details-renewal_rule': RenewalRule.AUTOMATIC,
+                'details-partnership_status': str(self.item.partnership_status_id),
+            },
+        )
         self.assertEqual(preview.status_code,200,preview.context['form'].errors)
         self.assertEqual(self.client.post(path,{'action':'confirm','token':preview.context['pending']['token']}).status_code,302)
         self.item.refresh_from_db()

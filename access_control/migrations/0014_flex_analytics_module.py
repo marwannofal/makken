@@ -44,7 +44,7 @@ def register_flex_analytics(apps, schema_editor):
     for grp in Group.all():
         codes = set(grp.permissions.values_list('codename', flat=True))
         if 'view_dashboard' in codes:
-            grp.permissions.add(*created.values())
+            grp.permissions.add(created['view'], created['export_xlsx'], created['export_pdf'])
 
 
 class Migration(migrations.Migration):

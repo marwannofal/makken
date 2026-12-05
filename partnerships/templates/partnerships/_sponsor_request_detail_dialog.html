@@ -29,7 +29,7 @@
         <dd>{% if req.financial_capacity is not None %}{% include "partnerships/_financial_value.html" with amount=req.financial_capacity %}{% else %}غير محدد{% endif %}</dd>
       </div>
       <div>
-        <dt>الكيان / نوعه</dt>
+        <dt>نوع الجهة / الفرع</dt>
         <dd>{{ req.entity.name }} · {{ req.entity.get_entity_type_display }}</dd>
       </div>
       <div>

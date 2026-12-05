@@ -27,6 +27,15 @@ SQL_TZ = dt_timezone(timedelta(hours=3))
 MONEY = DecimalField(max_digits=24, decimal_places=2)
 RANKS = {'strategic':4, 'gold':3, 'silver':2, 'bronze':1}
 LEVEL_LABELS = {4:'استراتيجي',3:'ذهبي',2:'فضي',1:'برونزي',0:'غير مصنف'}
+
+def live_level_labels():
+    from levels.models import Level
+    found = dict(Level.objects.filter(funding_key__in=RANKS.keys()).values_list('funding_key', 'name'))
+    out = dict(LEVEL_LABELS)
+    for key, rank in RANKS.items():
+        if found.get(key):
+            out[rank] = found[key]
+    return out
 STATE_LABELS = {'new':'جديد','working':'جاري العمل','complete':'مكتملة الدعم','rejected':'تم الرفض'}
 
 

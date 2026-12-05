@@ -33,7 +33,7 @@ from care_states.models import StateColor, DevelopmentState
 from .models import Need, NeedStatus, Sponsorship, SponsorshipStatus, SupportAttachment
 from .forms import NeedForm, MatchFilterForm, FollowupForm
 from .matching import candidates, explain, matching_offerings
-from .funding import expense_funding, development_timeline
+from .funding import expense_funding, development_timeline, level_labels
 from . import services
 from access_control.regions import scoped, history as regional_history
 
@@ -442,6 +442,7 @@ def followup(request, pk):
                    followup_form=followup_form or FollowupForm(need=need), selected_record=selected_record, selected_row=selected_row, operation=operation,
                    record_page=record_page, show_record_details=operation == "details" and selected_record is not None,
                    development_history=development_timeline(selected_record.partnership) if selected_record else [],
+                   level_labels=level_labels(),
                    followup_snapshot=followup_snapshot,
                    filter_query=params.urlencode(), upload_limit=getattr(settings, "MAKKEN_SUPPORT_MAX_FILE_SIZE", 20 * 1024 * 1024),
                    upload_max_files=getattr(settings, "MAKKEN_SUPPORT_MAX_FILES", 20))

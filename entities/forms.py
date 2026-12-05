@@ -6,13 +6,13 @@ class EntityForm(forms.Form):
     operation = forms.ChoiceField(choices=[("add", "add"), ("edit", "edit")], widget=forms.HiddenInput)
     snapshot = forms.CharField(max_length=4096, widget=forms.HiddenInput)
     entity_type = forms.ChoiceField(
-        label="الكيان", choices=EntityType.choices,
-        error_messages={"required": "اختر الكيان.", "invalid_choice": "اختر حكومي أو غير حكومي فقط."},
+        label="نوع الجهة", choices=EntityType.choices,
+        error_messages={"required": "اختر نوع الجهة.", "invalid_choice": "اختر حكومي أو غير حكومي فقط."},
         widget=forms.Select(attrs={"id": "entity-type", "aria-controls": "entity-branch-field", "aria-describedby": "type-error"}),
     )
     branch = forms.ChoiceField(
-        label="فرع الكيان", choices=[("", "اختر فرع الكيان"), *EntityBranch.choices], required=False,
-        error_messages={"required": "اختر فرع الكيان للكيان غير الحكومي.", "invalid_choice": "اختر فرعًا صحيحًا من القائمة."},
+        label="الفرع", choices=[("", "اختر الفرع"), *EntityBranch.choices], required=False,
+        error_messages={"required": "اختر الفرع للجهة غير الحكومية.", "invalid_choice": "اختر فرعًا صحيحًا من القائمة."},
         widget=forms.Select(attrs={"id": "entity-branch", "aria-describedby": "branch-error"}),
     )
     is_active = forms.ChoiceField(
@@ -44,7 +44,7 @@ class EntityForm(forms.Form):
             data["name"] = Entity.objects.get(pk=self.instance_id).name
         elif self.stored_name is not None:
             if Entity.objects.filter(name_key=self.stored_name.casefold()).exists():
-                raise forms.ValidationError("تغيّرت بيانات الكيانات منذ المراجعة. أعد فتح النموذج وحاول مجددًا.")
+                raise forms.ValidationError("تغيّرت بيانات أنواع الجهات منذ المراجعة. أعد فتح النموذج وحاول مجددًا.")
             data["name"] = self.stored_name
         else:
             label = EntityBranch(data["branch"]).label if data["entity_type"] == EntityType.NON_GOVERNMENT else EntityType.GOVERNMENT.label

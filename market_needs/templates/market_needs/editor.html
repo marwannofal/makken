@@ -152,8 +152,8 @@
     <details class="mk-accordion"{% if form.search_states.errors or form.search_scopes.errors %} open{% endif %}>
       <summary>
         <div class="mk-acc-head">
-          <h2 class="mk-acc-title">03 · معايير البحث في المنظمات ونطاق الكيان</h2>
-          <p class="mk-acc-subtitle">حدّد حالات المنظمات (قدرة / رغبة / رعاية) ونطاق الكيان (محلي / عالمي) لمواءمتها مع بطاقة الحاجة.</p>
+          <h2 class="mk-acc-title">03 · معايير البحث في المنظمات ونطاق الجهة</h2>
+          <p class="mk-acc-subtitle">حدّد حالات المنظمات (قدرة / رغبة / رعاية) ونطاق الجهة (محلي / عالمي) لمواءمتها مع بطاقة الحاجة.</p>
         </div>
         <span class="mk-acc-meta">
           <span class="subtle-badge is-required-badge">مطلوب</span>
@@ -172,7 +172,7 @@
             <div class="field-error" id="error-search_states" role="alert">{{ form.search_states.errors }}</div>
           </fieldset>
           <fieldset class="partnership-field market-criteria-card">
-            <legend>سيتم البحث في نطاق الكيان <span class="required" aria-hidden="true">*</span></legend>
+            <legend>سيتم البحث في نطاق الجهة <span class="required" aria-hidden="true">*</span></legend>
             <div class="status-choices">
               {% for checkbox in form.search_scopes %}
                 <label>{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>

@@ -193,7 +193,7 @@
       contribution=percent!==null&&remainingBase>0n?(remainingBase*percent+5000n)/10000n:null;
       $('#id_amount').value=amount(contribution);
     }
-    const levelInfo=contribution&&total?(contribution===total?['استراتيجي','strategic']:contribution*100n>=total*80n?['ذهبي','gold']:contribution*100n>=total*60n?['فضي','silver']:['برونزي','bronze']):['—',''];const lp=$('[data-level-preview]');if(lp){lp.textContent=levelInfo[0];lp.classList.remove('market-level','level-strategic','level-gold','level-silver','level-bronze');if(levelInfo[1])lp.classList.add('market-level','level-'+levelInfo[1]);}
+    const levelInfo=contribution&&total?(contribution===total?[followup.dataset.levelStrategic||'استراتيجي','strategic']:contribution*100n>=total*80n?[followup.dataset.levelGold||'ذهبي','gold']:contribution*100n>=total*60n?[followup.dataset.levelSilver||'فضي','silver']:[followup.dataset.levelBronze||'برونزي','bronze']):['—',''];const lp=$('[data-level-preview]');if(lp){lp.textContent=levelInfo[0];lp.classList.remove('market-level','level-strategic','level-gold','level-silver','level-bronze');if(levelInfo[1])lp.classList.add('market-level','level-'+levelInfo[1]);}
     let sum=0n,valid=true;$$('[data-allocation-input]',followup).forEach(input=>{const value=input.disabled?0n:input.value.trim()?cents(input.value):0n;const remaining=cents(input.dataset.remaining)||0n;const error=$('#error-'+input.name,followup);if(value===null||value<0n||value>remaining){valid=false;if(validate&&error)error.textContent='أدخل مبلغًا صحيحًا لا يتجاوز المتبقي للبند.';}else{sum+=value;if(error)error.textContent='';}});
     $('[data-allocation-total]').textContent=formatter.format(Number(sum)/100);$('[data-allocation-status]').textContent=contribution!==null&&sum===contribution&&valid?'التوزيع يطابق مبلغ المساهمة.':'وزّع مبلغ المساهمة بالكامل على البنود.';
     let hasEvidence=true;
@@ -241,3 +241,122 @@
   }
   $$('form[data-market-confirm]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;if(form===editor&&!syncEditor())return;if(form===followup&&!syncFunding(true,$('input[name="entry_mode"]',followup)?.value||'percent'))return;if(form.matches('[data-candidates]')&&!$('input[name=organizations]:checked',form)){$('[data-candidate-error]').textContent='اختر جهة واحدة على الأقل للمتابعة.';return;}if(!form.reportValidity())return;ask(form.dataset.marketConfirm,()=>{if(form===followup){sendFollowup(form);return;}$$('button[type=submit]',form).forEach(b=>{b.disabled=true;b.textContent='جار الحفظ…';});HTMLFormElement.prototype.submit.call(form);},form.hasAttribute('data-danger')||form.dataset.operation==='reject');}));
 })();
+
+/* BEGIN MAKKEN MATCH POPOVER PORTAL FIX v3 */
+(function initMakkenMatchPopovers() {
+  if (window.__mkMatchPopoversReady) return;
+  window.__mkMatchPopoversReady = true;
+  document.documentElement.classList.add('mk-match-js-ready');
+
+  const popMap = new WeakMap();
+  let activeHover = null;
+  let activePop = null;
+  let hideTimer = null;
+
+  function getPopover(hoverEl) {
+    if (!hoverEl) return null;
+    if (popMap.has(hoverEl)) return popMap.get(hoverEl);
+    const pop = hoverEl.querySelector('.mk-match-popover');
+    if (pop) popMap.set(hoverEl, pop);
+    return pop;
+  }
+
+  function placePopover(hoverEl, pop) {
+    const trigger = hoverEl.querySelector('.mk-match-trigger') || hoverEl;
+    const rect = trigger.getBoundingClientRect();
+    const gap = 8;
+    const margin = 12;
+
+    if (pop.parentElement !== document.body) {
+      document.body.appendChild(pop);
+    }
+    pop.style.right = 'auto';
+    pop.style.bottom = 'auto';
+    pop.style.top = '-9999px';
+    pop.style.left = '-9999px';
+    pop.classList.add('is-floating', 'is-open');
+
+    const popRect = pop.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let top = rect.bottom + gap;
+    if (top + popRect.height > vh - margin && rect.top - gap - popRect.height >= margin) {
+      top = rect.top - gap - popRect.height;
+    }
+    top = Math.max(margin, Math.min(top, vh - popRect.height - margin));
+
+    let left = rect.right - popRect.width;
+    if (left < margin) left = margin;
+    if (left + popRect.width > vw - margin) left = Math.max(margin, vw - popRect.width - margin);
+
+    pop.style.top = Math.round(top) + 'px';
+    pop.style.left = Math.round(left) + 'px';
+  }
+
+  function closeActive() {
+    clearTimeout(hideTimer);
+    if (activePop) activePop.classList.remove('is-open');
+    activeHover = null;
+    activePop = null;
+  }
+
+  function scheduleClose() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(closeActive, 120);
+  }
+
+  function openFor(hoverEl) {
+    const pop = getPopover(hoverEl);
+    if (!pop) return;
+    clearTimeout(hideTimer);
+    if (activePop && activePop !== pop) activePop.classList.remove('is-open');
+    activeHover = hoverEl;
+    activePop = pop;
+    placePopover(hoverEl, pop);
+  }
+
+  document.addEventListener('mouseover', function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    const hoverEl = ev.target.closest('.mk-match-hover');
+    if (hoverEl) {
+      openFor(hoverEl);
+      return;
+    }
+    if (activePop && ev.target.closest('.mk-match-popover.is-floating') === activePop) {
+      clearTimeout(hideTimer);
+    }
+  });
+
+  document.addEventListener('mouseout', function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    const related = ev.relatedTarget;
+    if (related && related.closest) {
+      if (activeHover && related.closest('.mk-match-hover') === activeHover) return;
+      if (activePop && related.closest('.mk-match-popover.is-floating') === activePop) return;
+    }
+    if (ev.target.closest('.mk-match-hover') === activeHover ||
+        ev.target.closest('.mk-match-popover.is-floating') === activePop) {
+      scheduleClose();
+    }
+  });
+
+  document.addEventListener('focusin', function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    const hoverEl = ev.target.closest('.mk-match-hover');
+    if (hoverEl) openFor(hoverEl);
+  });
+
+  document.addEventListener('focusout', function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    const hoverEl = ev.target.closest('.mk-match-hover');
+    if (hoverEl && hoverEl === activeHover) scheduleClose();
+  });
+
+  window.addEventListener('scroll', closeActive, true);
+  window.addEventListener('resize', closeActive);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeActive();
+  });
+})();
+/* END MAKKEN MATCH POPOVER PORTAL FIX v3 */

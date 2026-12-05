@@ -11,7 +11,7 @@ from django.db import connections, router
 
 TITLES = {
     'levels.level': 'المستوى', 'regions.region': 'المنطقة',
-    'entities.entity': 'الكيان', 'specializations.specialization': 'التخصص',
+    'entities.entity': 'نوع الجهة', 'specializations.specialization': 'التخصص',
     'sectors.sector': 'القطاع', 'expense_items.expenseitem': 'بند الصرف',
     'agreement_clauses.agreementclause': 'بند الاتفاقية',
     'agreement_clauses.agreementoption': 'حالة الاتفاقية',

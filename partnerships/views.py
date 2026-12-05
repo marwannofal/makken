@@ -105,6 +105,8 @@ def _history(item):
     if not item:
         return []
     entered = {entry.state_id: entry.entered_at for entry in item.development_history.all()}
+    if item.development_state_id:
+        entered.setdefault(item.development_state_id, item.development_state_at or item.created_at)
     return [{"label": label, "color": color.color if (color := StateColor.objects.filter(pk=value).first()) else "#74888b", "date": entered.get(value), "current": item.development_state_id == value} for value, label in DevelopmentState.choices]
 
 
@@ -163,7 +165,7 @@ def _save(payload, user):
                 return repeated
         data = payload["data"]
         if _fingerprint(data, lock=True) != payload.get("catalog"):
-            raise Conflict("تغيّرت بيانات أحد الكيانات أو القطاعات أو التخصصات أو أشكال الرعاية. راجع الاختيارات مجددًا.")
+            raise Conflict("تغيّرت بيانات أحد أنواع الجهات أو القطاعات أو التخصصات أو أشكال الرعاية. راجع الاختيارات مجددًا.")
         form = PartnershipForm(data, instance=item, actor=user)
         if not form.is_valid():
             raise Conflict("تعذّر الحفظ. راجع الاسم والبيانات المرتبطة؛ قد تكون تغيّرت منذ المراجعة.")

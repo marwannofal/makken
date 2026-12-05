@@ -220,6 +220,6 @@ class SiteWideResponsivenessTests(TestCase):
         self.assertContains(res, "data-clear-program")
         self.assertContains(res, "market-program-control")
         self.assertNotContains(res, "العودة للسجل")
-        self.assertContains(res, "03 · معايير البحث في المنظمات ونطاق الكيان")
+        self.assertContains(res, "03 · معايير البحث في المنظمات ونطاق الجهة")
         self.assertContains(res, "سيتم البحث في المنظمات")
-        self.assertContains(res, "سيتم البحث في نطاق الكيان")
+        self.assertContains(res, "سيتم البحث في نطاق الجهة")

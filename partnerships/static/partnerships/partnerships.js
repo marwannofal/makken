@@ -540,11 +540,11 @@
   enhance($('#id_phone_country'), 'اختر الدولة', option => countryLabel(option.value));
   const entitySelect = $('#id_entity');
   const entityType = $('#id_entity_type');
-  enhance(entitySelect, 'اختر الكيان');
+  enhance(entitySelect, 'اختر الفرع');
   function filterEntities() {
     const current = entitySelect.value;
     const matching = catalog.entities.filter(entity => entity.entity_type === entityType.value);
-    entitySelect.replaceChildren(new Option('اختر الكيان', ''));
+    entitySelect.replaceChildren(new Option('اختر الفرع', ''));
     matching.forEach(entity => entitySelect.add(new Option(entity.name + (entity.is_active ? '' : ' (غير نشط)'), entity.id)));
     entitySelect.value = matching.some(e => String(e.id) === current) ? current : '';
     controls.get(entitySelect).update();

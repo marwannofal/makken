@@ -16,7 +16,7 @@
       <span class="subtle-badge">{% include "core/partials/record_count.html" with record_count=record_page.paginator.count only %}</span>
     </div>
   </div>
-  <form method="get" action="{% url 'market_needs:followup' need.pk %}" class="market-sponsors-criteria-form" role="search" aria-label="تصفية المنظمات ونطاق الكيان">
+  <form method="get" action="{% url 'market_needs:followup' need.pk %}" class="market-sponsors-criteria-form" role="search" aria-label="تصفية المنظمات ونطاق الجهة">
     <div class="market-criteria-grid market-sponsors-criteria-grid">
       <fieldset class="partnership-field market-criteria-card market-sponsors-criteria-card">
         <legend>المنظمات المشمولة في البحث</legend>
@@ -28,7 +28,7 @@
         <div class="field-error" id="error-states" role="alert">{{ filter_form.states.errors }}</div>
       </fieldset>
       <fieldset class="partnership-field market-criteria-card market-sponsors-criteria-card">
-        <legend>نطاق الكيان</legend>
+        <legend>نطاق الجهة</legend>
         <div class="status-choices">
           {% for checkbox in filter_form.scopes %}
             <label>{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
@@ -41,7 +41,7 @@
       <button class="button button-primary" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" class="mk-search-btn-icon"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>بحث</button> <a class="button button-secondary" href="{% url 'market_needs:followup' need.pk %}">مسح</a>
     </div>
   </form>
-  <p class="market-help"><strong>المستوى يُحسب لكل جهة من مساهمتها المعتمدة ÷ إجمالي تكلفة الحاجة: 100% استراتيجي، 80%–99% ذهبي، 60%–79% فضي، 1%–59% برونزي. أكثر من راعٍ = تحالف، راعٍ واحد بنسبة 100% = فردي.</strong></p>
+  <p class="market-help"><strong>المستوى يُحسب لكل جهة من مساهمتها المعتمدة ÷ إجمالي تكلفة الحاجة: 100% {{ level_labels.strategic }}، 80%–99% {{ level_labels.gold }}، 60%–79% {{ level_labels.silver }}، 1%–59% {{ level_labels.bronze }}. أكثر من راعٍ = تحالف، راعٍ واحد بنسبة 100% = فردي.</strong></p>
   {% include "market_needs/_records_table.html" %}
 </section>
 {% include "market_needs/_record_details.html" %}

@@ -42,8 +42,8 @@ class PartnershipForm(forms.Form):
     phone = forms.CharField(label="هاتف التواصل", max_length=40, widget=forms.TextInput(attrs={"type": "tel", "inputmode": "tel", "autocomplete": "tel-national", "dir": "ltr", "placeholder": "050 123 4567"}))
     email = forms.EmailField(label="البريد الإلكتروني", max_length=254, error_messages={"invalid": "أدخل بريدًا إلكترونيًا صحيحًا."}, widget=forms.EmailInput(attrs={"autocomplete": "email", "dir": "ltr", "placeholder": "name@example.com"}))
     financial_capacity = MoneyField(label="القدرة المالية")
-    entity_type = forms.ChoiceField(label="نوع الكيان", choices=[("", "اختر نوع الكيان"), *EntityType.choices])
-    entity = forms.ModelChoiceField(label="الكيان", queryset=Entity.objects.none(), empty_label="اختر الكيان")
+    entity_type = forms.ChoiceField(label="نوع الجهة", choices=[("", "اختر نوع الجهة"), *EntityType.choices])
+    entity = forms.ModelChoiceField(label="الفرع", queryset=Entity.objects.none(), empty_label="اختر الفرع")
     scope = forms.ChoiceField(label="النطاق", choices=[("", "اختر النطاق"), *Scope.choices])
     partnership_date = forms.CharField(label="تاريخ الشراكة", max_length=7, required=False, widget=forms.TextInput(attrs={"type": "month", "dir": "ltr", "placeholder": "YYYY-MM"}), help_text="اختر الشهر والسنة فقط (بدون يوم).")
     starts_on = term_date_field("تاريخ بداية الشراكة")
@@ -164,11 +164,11 @@ class PartnershipForm(forms.Form):
             else:
                 entity = Entity.objects.filter(entity_type=EntityType.GOVERNMENT, is_active=True).order_by("pk").first()
             if entity is None:
-                self.add_error("entity_type", "فعّل كيانًا حكوميًا في إدارة الكيانات قبل حفظ جهة حكومية.")
+                self.add_error("entity_type", "فعّل نوع جهة حكومي في إدارة أنواع الجهات قبل حفظ جهة حكومية.")
             else:
                 data["entity"] = entity
         if entity and kind and entity.entity_type != kind:
-            self.add_error("entity", "الكيان المحدد لا يتبع نوع الكيان المختار.")
+            self.add_error("entity", "نوع الجهة المحدد لا يتبع نوع الجهة المختار.")
         country, raw = data.get("phone_country"), data.get("phone")
         if country and raw:
             normalized = "".join(str(int(c)) if c.isdecimal() else c for c in raw)

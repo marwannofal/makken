@@ -12,7 +12,7 @@ LABELS = {
     'name': 'الاسم', 'title': 'حاجة السوق', 'representative': 'اسم الممثل',
     'is_active': 'حالة السجل', 'scope': 'النطاق', 'financial_capacity': 'القدرة المالية',
     'starts_on': 'تاريخ بداية الشراكة', 'ends_on': 'تاريخ نهاية الشراكة',
-    'entity': 'الكيان', 'entity_type': 'نوع الكيان', 'branch': 'فرع الكيان',
+    'entity': 'نوع الجهة', 'entity_type': 'نوع الجهة', 'branch': 'الفرع',
     'sector': 'القطاع', 'specialization': 'التخصص', 'regions': 'المناطق',
     'administrative_regions': 'المناطق الإدارية', 'coverage': 'تغطية المزود',
     'offerings': 'أشكال الرعاية والتخصصات', 'specializations': 'التخصصات',

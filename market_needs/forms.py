@@ -53,7 +53,7 @@ class NeedForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
     search_scopes = forms.MultipleChoiceField(
-        label="سيتم البحث في نطاق الكيان",
+        label="سيتم البحث في نطاق الجهة",
         choices=Scope.choices,
         required=False,
         widget=forms.CheckboxSelectMultiple,
@@ -169,7 +169,7 @@ class NeedForm(forms.Form):
 
 class MatchFilterForm(forms.Form):
     states = forms.MultipleChoiceField(label="حالة تطور الجهة", choices=DevelopmentState.choices, required=False, widget=forms.CheckboxSelectMultiple)
-    scopes = forms.MultipleChoiceField(label="نطاق الكيان", choices=Scope.choices, required=False, widget=forms.CheckboxSelectMultiple)
+    scopes = forms.MultipleChoiceField(label="نطاق الجهة", choices=Scope.choices, required=False, widget=forms.CheckboxSelectMultiple)
     q = forms.CharField(label="البحث في الجهات المطابقة", max_length=200, required=False)
 
 

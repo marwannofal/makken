@@ -42,7 +42,7 @@ class EntitiesTests(TestCase):
             ("غير ربحي مجتمعي", "non_government", "nonprofit_community", True),
         ])
         response = self.client.get(self.url)
-        self.assertContains(response, "إضافة كيان")
+        self.assertContains(response, "إضافة نوع جهة")
         self.assertNotContains(response, "لوحة الإدارة")
         self.assertIn("no-store", response["Cache-Control"])
         self.assertIn("script-src 'self'", response["Content-Security-Policy"])
@@ -55,7 +55,7 @@ class EntitiesTests(TestCase):
 
     def test_add_requires_confirmation_and_cancel_does_not_write(self):
         response = self.preview("add", name="كيان مخصص", active="0")
-        self.assertContains(response, "تأكيد إضافة الكيان")
+        self.assertContains(response, "تأكيد إضافة نوع الجهة")
         self.assertEqual(Entity.objects.count(), 5)
         self.client.get(self.url)
         self.assertEqual(Entity.objects.count(), 5)
@@ -88,7 +88,7 @@ class EntitiesTests(TestCase):
     def test_delete_requires_confirmation_get_does_not_mutate(self):
         item = Entity.objects.first()
         response = self.preview("delete", item.pk)
-        self.assertContains(response, "تأكيد حذف الكيان")
+        self.assertContains(response, "تأكيد حذف نوع الجهة")
         self.assertTrue(Entity.objects.filter(pk=item.pk).exists())
         self.client.get(self.url, {"action": "delete", "id": item.pk})
         self.assertTrue(Entity.objects.filter(pk=item.pk).exists())
@@ -164,7 +164,7 @@ class EntitiesTests(TestCase):
     def test_pagination_empty_state_and_escaping(self):
         Entity.objects.all().delete()
         empty = self.client.get(self.url)
-        self.assertContains(empty, "لا توجد كيانات بعد")
+        self.assertContains(empty, "لا توجد أنواع جهات بعد")
         page_size = empty.context["page_obj"].paginator.per_page
         for i in range(page_size + 1):
             Entity.objects.create(name=f"Entity {i}", entity_type="government")
@@ -267,11 +267,11 @@ class EntitiesTests(TestCase):
         form = EntityForm()
         self.assertNotIn("name", form.fields)
         response = self.client.get(self.url, {"edit": "new"})
-        self.assertNotContains(response, "اسم الكيان")
+        self.assertNotContains(response, "اسم نوع الجهة")
         self.assertNotContains(response, 'name="name"')
         preview = self.preview("add")
-        self.assertNotContains(preview, "اسم الكيان")
-        self.assertEqual([f["label"] for f in preview.context["pending"]["fields"]], ["الكيان", "حالة السجل"])
+        self.assertNotContains(preview, "اسم نوع الجهة")
+        self.assertEqual([f["label"] for f in preview.context["pending"]["fields"]], ["نوع الجهة", "حالة السجل"])
 
     def test_concurrent_duplicate_internal_label_rejected_without_duplicate_record(self):
         first, second = self.preview("add"), self.preview("add")

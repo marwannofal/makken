@@ -70,7 +70,7 @@ APPROVED_EDGES = (
     RelationEdge('partnerships', 'need_executions', 'execution_links__execution', 'to_many', 'عمليات التوظيف'),
 
     # Partnerships
-    RelationEdge('partnerships', 'entities', 'entity', 'to_one', 'الكيان'),
+    RelationEdge('partnerships', 'entities', 'entity', 'to_one', 'نوع الجهة'),
     RelationEdge('entities', 'partnerships', 'partnerships', 'to_many', 'الشراكات'),
 
     RelationEdge('partnerships', 'regions', 'administrative_regions', 'to_many', 'المناطق الإدارية'),
@@ -99,7 +99,7 @@ APPROVED_EDGES = (
     RelationEdge('sponsorship_shapes', 'partnership_offerings', 'partnership_offerings', 'to_many', 'عروض الرعاية'),
 
     # Sponsor Registration Requests
-    RelationEdge('sponsor_requests', 'entities', 'entity', 'to_one', 'الكيان'),
+    RelationEdge('sponsor_requests', 'entities', 'entity', 'to_one', 'نوع الجهة'),
     RelationEdge('entities', 'sponsor_requests', 'sponsor_requests', 'to_many', 'طلبات الرعاة'),
 
     RelationEdge('sponsor_requests', 'regions', 'administrative_regions', 'to_many', 'المناطق'),

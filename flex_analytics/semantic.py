@@ -376,13 +376,13 @@ ENTITY_REGISTRY = {
     'entities': EntityDef(
         key='entities',
         model_label='entities.Entity',
-        label_ar='الكيانات',
+        label_ar='أنواع الجهات',
         label_en='Entities',
         category_ar='البيانات المرجعية',
         module_key='entities',
         default_date_field='created_at',
         default_label_field='name',
-        field_labels={'id': 'رقم الكيان', 'name': 'اسم الكيان', 'entity_type': 'نوع الكيان', 'branch': 'فرع الكيان', 'is_active': 'نشط'},
+        field_labels={'id': 'رقم نوع الجهة', 'name': 'اسم نوع الجهة', 'entity_type': 'نوع الجهة', 'branch': 'الفرع', 'is_active': 'نشط'},
     ),
     'sponsorship_shapes': EntityDef(
         key='sponsorship_shapes',

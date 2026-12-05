@@ -126,18 +126,18 @@ STARTER_TEMPLATES = [
                     ],
                 },
                 {
-                    'title': 'تحليل الشراكات حسب النطاق والكيان',
+                    'title': 'تحليل الشراكات حسب النطاق ونوع الجهة',
                     'layout_preset': LayoutPreset.COLS_2,
                     'widgets': [
                         {
                             'widget_type': WidgetType.CHART,
-                            'title': 'توزيع الشراكات حسب الكيان',
+                            'title': 'توزيع الشراكات حسب نوع الجهة',
                             'col_span': 6,
                             'row_span': 2,
                             'config': {
                                 'chart_type': 'horizontal_bar',
                                 'base_entity': 'partnerships',
-                                'dimension': {'entity': 'entities', 'field': 'name', 'label': 'الكيان'},
+                                'dimension': {'entity': 'entities', 'field': 'name', 'label': 'نوع الجهة'},
                                 'measures': [{'entity': 'partnerships', 'field': 'id', 'aggregation': 'count', 'label': 'عدد الشراكات'}],
                                 'top_n': 10,
                             },

@@ -20,14 +20,14 @@
           <dt>البريد الإلكتروني</dt><dd><bdi>{{ selected_record.partnership.email }}</bdi></dd>
         </div>
         <div>
-          <dt>الكيان / نوعه</dt><dd>{{ selected_record.partnership.entity.name }} · {{ selected_record.partnership.entity.get_entity_type_display }}
+          <dt>نوع الجهة / الفرع</dt><dd>{{ selected_record.partnership.entity.name }} · {{ selected_record.partnership.entity.get_entity_type_display }}
           {% if selected_record.partnership.entity.branch %}
             / {{ selected_record.partnership.entity.get_branch_display }}
           {% endif %}
           </dd>
         </div>
         <div>
-          <dt>نطاق الكيان</dt><dd>{{ selected_record.partnership.get_scope_display }}</dd>
+          <dt>نطاق الجهة</dt><dd>{{ selected_record.partnership.get_scope_display }}</dd>
         </div>
         <div>
           <dt>حالة الرعاية / الجهة</dt><dd>{{ selected_record.get_status_display }}</dd>

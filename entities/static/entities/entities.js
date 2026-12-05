@@ -29,7 +29,7 @@
     kind.value = edit ? link.dataset.kind : "government";
     branch.value = edit ? link.dataset.branch : "";
     syncBranch();
-    form.querySelector("[data-editor-title]").textContent = edit ? "تعديل الكيان" : "إضافة كيان جديد";
+    form.querySelector("[data-editor-title]").textContent = edit ? "تعديل نوع الجهة" : "إضافة نوع جهة جديد";
     form.querySelectorAll(".field-error").forEach(field => { field.textContent = ""; });
     open(editor);
     kind.focus();

@@ -243,7 +243,7 @@ def filter_summary(page, query):
         name = node.attrs.get('name')
         if node.tag == 'select' and name:
             options[name] = {o.attrs.get('value', ''): clean(o.text()) for o in node.walk('option')}
-    fallback = {'q': 'البحث', 'status': 'حالة السجل', 'development_state': 'حالة التطور', 'states': 'حالات التطور', 'scopes': 'نطاق الكيان', 'funding_status': 'حالة الدعم', 'capacity_min': 'القدرة المالية من', 'capacity_max': 'القدرة المالية إلى'}
+    fallback = {'q': 'البحث', 'status': 'حالة السجل', 'development_state': 'حالة التطور', 'states': 'حالات التطور', 'scopes': 'نطاق الجهة', 'funding_status': 'حالة الدعم', 'capacity_min': 'القدرة المالية من', 'capacity_max': 'القدرة المالية إلى'}
     result = []
     for key, values in query.lists():
         if key.startswith('_mk_') or re.fullmatch(r'(?:[a-zA-Z_]+_)?page', key) or key in {'csrfmiddlewaretoken', 'snapshot', 'token', 'edit', 'detail', 'record', 'operation', 'notice'}:

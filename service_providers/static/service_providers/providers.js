@@ -27,7 +27,6 @@
   $('[data-provider-confirm-yes]')?.addEventListener('click',()=>{const action=confirmAction;confirmAction=null;dialog.close();action?.();});
   dialog?.addEventListener('close',()=>{confirmAction=null;});
   $$('[data-provider-server]').forEach(target=>{target.removeAttribute('open');open(target);});
-  if(page.dataset.providerPage==='editor')$$('[data-management-group]').forEach(group=>group.open=true);
   $$('[data-provider-final]').forEach(form=>form.addEventListener('submit',event=>{if(form.dataset.sent){event.preventDefault();return;}form.dataset.sent='1';$$('button[type=submit]',form).forEach(button=>{button.disabled=true;button.textContent='جار الحفظ…';});}));
 
   // Rebuilt option buttons must not be mistaken for an outside click.

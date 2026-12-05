@@ -26,10 +26,10 @@ def validate_name(value):
 
 
 class Entity(models.Model):
-    name = models.CharField("اسم الكيان", max_length=200, validators=[validate_name])
+    name = models.CharField("اسم نوع الجهة", max_length=200, validators=[validate_name])
     name_key = models.CharField(max_length=600, editable=False)
-    entity_type = models.CharField("الكيان", max_length=20, choices=EntityType.choices)
-    branch = models.CharField("فرع الكيان", max_length=32, choices=EntityBranch.choices, blank=True, default="")
+    entity_type = models.CharField("نوع الجهة", max_length=20, choices=EntityType.choices)
+    branch = models.CharField("الفرع", max_length=32, choices=EntityBranch.choices, blank=True, default="")
     is_active = models.BooleanField("نشط", default=True)
     version = models.PositiveBigIntegerField(default=1, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -52,11 +52,11 @@ class Entity(models.Model):
         self.name = normalize_name(self.name)
         self.name_key = self.name.casefold()
         if not self.name:
-            raise ValidationError({"name": "أدخل اسم الكيان."})
+            raise ValidationError({"name": "أدخل اسم نوع الجهة."})
         if self.entity_type == EntityType.GOVERNMENT:
             self.branch = ""
         elif self.entity_type == EntityType.NON_GOVERNMENT and self.branch not in EntityBranch.values:
-            raise ValidationError({"branch": "اختر فرع الكيان للكيان غير الحكومي."})
+            raise ValidationError({"branch": "اختر الفرع للجهة غير الحكومية."})
 
     def save(self, *args, **kwargs):
         self.name = normalize_name(self.name)

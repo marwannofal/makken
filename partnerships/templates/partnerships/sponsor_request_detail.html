@@ -38,7 +38,7 @@
     <div><dt>ممثل الجهة</dt><dd>{{ req.representative }}</dd></div>
     <div><dt>هاتف التواصل</dt><dd><bdi dir="ltr">{{ req.formatted_phone }}</bdi></dd></div>
     <div><dt>البريد الإلكتروني</dt><dd><bdi>{{ req.email }}</bdi></dd></div>
-    <div><dt>نوع الكيان</dt><dd>{{ req.entity.name }}</dd></div>
+    <div><dt>نوع الجهة</dt><dd>{{ req.entity.name }}</dd></div>
     <div><dt>النطاق</dt><dd>{{ req.get_scope_display }}</dd></div>
     <div><dt>المناطق الإدارية</dt><dd>{% for reg in req.administrative_regions.all %}{{ reg.name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</dd></div>
     <div><dt>القطاعات والتخصصات وأشكال الرعاية</dt><dd>

@@ -53,10 +53,10 @@ def _item_data(item):
 def _pending(operation, item, data, user):
     ensure_allowed(item, operation, data["is_active"])
     payload = {"operation": operation, "id": item.pk if item else None, "version": item.version if item else None, **data}
-    titles = {"add": "تأكيد إضافة الكيان", "edit": "تأكيد تعديل الكيان", "delete": "تأكيد حذف الكيان", "toggle": "تأكيد تغيير حالة الكيان"}
-    buttons = {"add": "تأكيد الإضافة", "edit": "تأكيد التعديل", "delete": "نعم، حذف الكيان", "toggle": "تأكيد التغيير"}
+    titles = {"add": "تأكيد إضافة نوع الجهة", "edit": "تأكيد تعديل نوع الجهة", "delete": "تأكيد حذف نوع الجهة", "toggle": "تأكيد تغيير حالة نوع الجهة"}
+    buttons = {"add": "تأكيد الإضافة", "edit": "تأكيد التعديل", "delete": "نعم، حذف نوع الجهة", "toggle": "تأكيد التغيير"}
     old = _item_data(item) if item else {}
-    labels = {"entity_type": "الكيان", "branch": "فرع الكيان", "is_active": "حالة السجل"}
+    labels = {"entity_type": "نوع الجهة", "branch": "الفرع", "is_active": "حالة السجل"}
     def display(key, value):
         if key == "entity_type":
             return EntityType(value).label
@@ -74,7 +74,7 @@ def _pending(operation, item, data, user):
 
 
 def _stale():
-    return "تغيّر هذا الكيان أو حُذف، أو تم تنفيذ الطلب مسبقًا. راجع القائمة وحاول مجددًا."
+    return "تغيّر نوع الجهة هذا أو حُذف، أو تم تنفيذ الطلب مسبقًا. راجع القائمة وحاول مجددًا."
 
 
 @module_view('entities')
@@ -83,7 +83,7 @@ def _stale():
 def index(request):
     name = request.user.get_short_name() or request.user.get_username()
     add_snapshot = _sign({"operation": "add"}, request.user)
-    context = {"page_heading": "إدارة الكيانات", "active_page": "entities", "display_name": name, "avatar_initial": name[:1], "add_snapshot": add_snapshot}
+    context = {"page_heading": "إدارة أنواع الجهات", "active_page": "entities", "display_name": name, "avatar_initial": name[:1], "add_snapshot": add_snapshot}
     context["editor_form"] = EntityForm(initial={"operation": "add", "snapshot": add_snapshot, "entity_type": EntityType.GOVERNMENT, "is_active": "1"})
     status = 200
     try:
@@ -105,7 +105,7 @@ def index(request):
                         if form.is_valid():
                             data = _form_data(form)
                             if item and _item_data(item) == data:
-                                context["notice"] = "لم يتم إجراء أي تغييرات على الكيان."
+                                context["notice"] = "لم يتم إجراء أي تغييرات على نوع الجهة."
                             else:
                                 context["pending"] = _pending(operation, item, data, request.user)
                         else:
@@ -132,7 +132,7 @@ def index(request):
                         if operation in {"add", "edit"}:
                             form = EntityForm({"operation": operation, "entity_type": payload.get("entity_type"), "branch": payload.get("branch", ""), "is_active": "1" if payload["is_active"] else "0", "snapshot": "validated"}, instance_id=item.pk if item else None, stored_name=payload["name"])
                             if not form.is_valid():
-                                context["error"], status = "تغيّرت بيانات الكيانات منذ المراجعة. أعد فتح النموذج وراجع البيانات.", 409
+                                context["error"], status = "تغيّرت بيانات أنواع الجهات منذ المراجعة. أعد فتح النموذج وراجع البيانات.", 409
                             elif operation == "add":
                                 Entity.objects.create(**_form_data(form))
                             else:
@@ -147,7 +147,7 @@ def index(request):
                         else:
                             item.delete()
                 if status == 200:
-                    message = {"add": "تمت إضافة الكيان بنجاح.", "edit": "تم تعديل الكيان بنجاح.", "delete": "تم حذف الكيان بنجاح.", "toggle": "تم تحديث حالة الكيان بنجاح."}[operation]
+                    message = {"add": "تمت إضافة نوع الجهة بنجاح.", "edit": "تم تعديل نوع الجهة بنجاح.", "delete": "تم حذف نوع الجهة بنجاح.", "toggle": "تم تحديث حالة نوع الجهة بنجاح."}[operation]
                     messages.success(request, message)
                     return add_login_headers(_makken_settings_redirect(request, "entities:index"))
             else:
@@ -161,14 +161,14 @@ def index(request):
                 if item:
                     context.update(editing=True, editor_operation="edit", editor_form=EntityForm(initial={"operation": "edit", "snapshot": _snapshot(item, "edit", request.user), **_item_data(item), "is_active": "1" if item.is_active else "0"}))
                 else:
-                    context["error"], status = "الكيان المطلوب غير موجود.", 404
+                    context["error"], status = "نوع الجهة المطلوب غير موجود.", 404
     except DependencyBlocked as exc:
         context.update(blocked_context(exc))
         status = 409
     except signing.BadSignature:
         context["error"], status = "انتهت صلاحية الطلب أو تغيّر محتواه. أعد فتح الصفحة وحاول مجددًا.", 400
     except (IntegrityError, ProtectedError, RestrictedError):
-        context["error"], status = "تعذّر تنفيذ الطلب. تغيّرت البيانات أو الكيان مرتبط بسجلات أخرى. راجع القائمة وحاول مجددًا.", 409
+        context["error"], status = "تعذّر تنفيذ الطلب. تغيّرت البيانات أو نوع الجهة مرتبط بسجلات أخرى. راجع القائمة وحاول مجددًا.", 409
     page = Paginator(_makken_settings_apply(request, Entity.objects.all()), resolve_page_size(request, 10)).get_page(request.GET.get("page"))
     rows = []
     for item in page:

@@ -30,7 +30,7 @@ from .forms import COUNTRIES
 from .attachment_storage import willingness_storage
 from .models import (
     Partnership,
-    PartnershipOffering,
+    DevelopmentHistory, PartnershipOffering,
     PartnershipType,
     PreliminaryAgreementType,
     Scope,
@@ -112,8 +112,8 @@ class PublicSponsorRegistrationForm(forms.ModelForm):
     website = forms.CharField(required=False, widget=forms.TextInput(attrs={'tabindex': '-1', 'autocomplete': 'off'}))
     phone_country = forms.ChoiceField(label='رمز الدولة', choices=COUNTRIES, initial='SA', required=False)
     entity_type = forms.ChoiceField(
-        label='نوع الكيان',
-        choices=[('', 'اختر نوع الكيان'), *EntityType.choices],
+        label='نوع الجهة',
+        choices=[('', 'اختر نوع الجهة'), *EntityType.choices],
         required=False,
     )
     administrative_regions = forms.ModelMultipleChoiceField(
@@ -148,7 +148,7 @@ class PublicSponsorRegistrationForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['entity'].queryset = Entity.objects.filter(is_active=True).order_by('name')
-        self.fields['entity'].empty_label = 'اختر الكيان'
+        self.fields['entity'].empty_label = 'اختر الفرع'
         self.fields['entity'].required = False
         self.fields['administrative_regions'].queryset = Region.objects.filter(is_active=True).order_by('name')
         self.fields['sector'].queryset = Sector.objects.filter(is_active=True).order_by('name')
@@ -240,17 +240,17 @@ class PublicSponsorRegistrationForm(forms.ModelForm):
         if entity_type == EntityType.GOVERNMENT:
             gov = Entity.objects.filter(is_active=True, entity_type=EntityType.GOVERNMENT).order_by('id').first()
             if gov is None:
-                self.add_error('entity_type', 'فعّل كيانًا حكوميًا في إدارة الكيانات قبل حفظ جهة حكومية.')
+                self.add_error('entity_type', 'فعّل نوع جهة حكومي في إدارة أنواع الجهات قبل حفظ جهة حكومية.')
             else:
                 cleaned['entity'] = gov
                 entity = gov
         elif entity_type == EntityType.NON_GOVERNMENT:
             if not entity:
-                self.add_error('entity', 'اختر الكيان.')
+                self.add_error('entity', 'اختر الفرع.')
         elif not entity:
-            self.add_error('entity_type', 'اختر نوع الكيان.')
+            self.add_error('entity_type', 'اختر نوع الجهة.')
         if entity and entity_type and entity.entity_type != entity_type:
-            self.add_error('entity', 'الكيان المختار لا يطابق نوع الكيان المحدد.')
+            self.add_error('entity', 'نوع الجهة المختار لا يطابق نوع الجهة المحدد.')
         return cleaned
 
 
@@ -563,6 +563,11 @@ def sponsor_request_review(request, request_id):
                             is_active=True,
                             development_state_id=DevelopmentState.CAPABILITY,
                             created_by=request.user,
+                        )
+                        DevelopmentHistory.objects.get_or_create(
+                            partnership=partnership,
+                            state_id=DevelopmentState.CAPABILITY,
+                            defaults={'entered_at': partnership.development_state_at},
                         )
                         region_ids = list(locked.administrative_regions.values_list('pk', flat=True))
                         if region_ids:

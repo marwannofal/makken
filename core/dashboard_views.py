@@ -13,7 +13,7 @@ from accounts.security import add_login_headers
 from access_control.enforcement import module_view, denied
 from access_control.policy import require
 from access_control.activity_data import audit_timezone
-from .dashboard_data import Dashboard, money, LEVEL_LABELS
+from .dashboard_data import Dashboard, money, LEVEL_LABELS, live_level_labels
 from .dashboard_presenter import build_charts, link, report_table
 from .dashboard_snapshot import consistent_dashboard
 
@@ -73,7 +73,7 @@ def context(request,report):
             waiting.append({'number':n.number,'title':n.title,'program':n.program_name,'href':destination})
     donors=report.donor_rows()
     for r in donors:
-        r['amount_display']=money(r['amount']);r['level_label']=r['snapshot_label'] or LEVEL_LABELS[r['rank']]
+        r['amount_display']=money(r['amount']);r['level_label']=r['snapshot_label'] or live_level_labels()[r['rank']]
         r['href']=reverse('partnerships:index')+'?detail='+str(r['partnership_id'])
     providers=report.provider_rows()
     for r in providers:r['href']=reverse('service_providers:index')+'?detail='+str(r['provider_id'])

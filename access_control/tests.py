@@ -162,7 +162,7 @@ class AccessTests(TestCase):
             self.assertEqual(self.client.post(reverse(route),{}).status_code,403)
         self.assertEqual(self.client.get('/admin/').status_code,403)
         self.login(self.admin)
-        for route in endpoints:self.assertEqual(self.client.get(reverse(route)).status_code,200,route)
+        for route in endpoints:self.assertEqual(self.client.get(reverse(route)).status_code,404 if route=='access_control:logs' else 200,route)
 
     def test_unconfigured_routes_fail_closed_and_no_access_page_is_safe(self):
         self.login(self.watcher)

@@ -29,7 +29,7 @@ MODULES = (
     ModuleDefinition('partnership_types', 'أنواع الشراكة', 'partnership_types', CRUD, 'إدارة البيانات'),
     ModuleDefinition('levels', 'المستويات', 'levels:index', CRUD, 'إدارة البيانات'),
     ModuleDefinition('regions', 'المناطق', 'regions:index', CRUD, 'إدارة البيانات'),
-    ModuleDefinition('entities', 'الكيانات', 'entities:index', CRUD, 'إدارة البيانات'),
+    ModuleDefinition('entities', 'أنواع الجهات', 'entities:index', CRUD, 'إدارة البيانات'),
     ModuleDefinition('specializations', 'التخصصات', 'specializations:index', CRUD, 'إدارة البيانات'),
     ModuleDefinition('sectors', 'القطاعات', 'sectors:index', CRUD, 'إدارة البيانات'),
     ModuleDefinition('expense_items', 'بنود الصرف', 'expense_items:index', CRUD, 'إدارة البيانات'),

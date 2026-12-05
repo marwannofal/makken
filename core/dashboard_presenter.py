@@ -2,7 +2,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 from django.urls import reverse
-from .dashboard_data import money, percent, STATE_LABELS, LEVEL_LABELS
+from .dashboard_data import money, percent, STATE_LABELS, LEVEL_LABELS, live_level_labels
 
 COLORS = ['#005b85','#E0AC50','#6F9AB9','#C76F72','#8F8CB1']
 
@@ -91,7 +91,7 @@ def build_charts(report):
             for index,(key,label) in enumerate([('capability','قدرة'),('willingness','رغبة'),('care','رعاية')])]))
         charts.append(bar_chart('sponsor-levels','الجهات حسب أعلى مستوى رعاية','تُحتسب كل جهة مرة واحدة حسب أعلى مستوى محفوظ لمساهماتها المعتمدة في البطاقات المختارة.',[
             {'label':label,'value':counts['level_'+str(rank)],'href':link(report,'donors',level=rank)}
-            for rank,label in LEVEL_LABELS.items()],['المستوى','عدد الجهات']))
+            for rank,label in live_level_labels().items()],['المستوى','عدد الجهات']))
     return charts
 
 
@@ -126,7 +126,7 @@ def report_table(report, charts, limit):
         donors=report.donor_rows(limit+1)
         if len(donors)>limit:raise ExportError('عدد الجهات كبير. ضيّق الفلاتر.',413)
         for row in donors:
-            add('الجهات الراعية',row['partnership__name'],f'البطاقات: {row["cards"]} · المستوى المحفوظ: {row["snapshot_label"] or LEVEL_LABELS[row["rank"]]}',money(row['amount']),'ريال')
+            add('الجهات الراعية',row['partnership__name'],f'البطاقات: {row["cards"]} · المستوى المحفوظ: {row["snapshot_label"] or live_level_labels()[row["rank"]]}',money(row['amount']),'ريال')
     if report.providers:
         providers=report.provider_rows(limit+1)
         if len(providers)>limit:raise ExportError('عدد المزودين كبير. ضيّق الفلاتر.',413)

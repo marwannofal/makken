@@ -126,8 +126,8 @@ class SplitCapabilityWillingnessPagesTests(TestCase):
         self.client.force_login(self.admin, backend=AUTH_BACKEND)
         res = self.client.get(reverse('partnerships:capability_index'))
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, '<th scope="col">فرع الكيان</th>', html=True)
-        self.assertNotContains(res, '<th scope="col">الكيان / فرعه</th>', html=True)
+        self.assertContains(res, '<th scope="col">الفرع</th>', html=True)
+        self.assertNotContains(res, '<th scope="col">نوع الجهة / الفرع</th>', html=True)
 
     def test_all_partnerships_page_lists_all_states_and_statuses_read_only(self):
         p_care = Partnership.objects.create(

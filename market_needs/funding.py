@@ -36,3 +36,10 @@ def development_timeline(organization):
     colors = StateColor.objects.in_bulk()
     return [{"label": label, "date": dates.get(key), "current": organization.development_state_id == key,
              "color": colors[key].color if key in colors else "#74888b"} for key, label in DevelopmentState.choices]
+
+
+def level_labels():
+    from levels.models import Level
+    defaults = {"strategic": "استراتيجي", "gold": "ذهبي", "silver": "فضي", "bronze": "برونزي"}
+    found = dict(Level.objects.filter(funding_key__in=defaults.keys()).values_list("funding_key", "name"))
+    return {k: found.get(k) or v for k, v in defaults.items()}

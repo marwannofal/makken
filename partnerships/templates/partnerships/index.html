@@ -72,7 +72,7 @@
             {% if show_agreement_number %}
               <th scope="col">رقم الشراكة</th>
             {% endif %}
-            <th scope="col">اسم الجهة</th><th scope="col">فرع الكيان</th><th scope="col">النطاق</th><th scope="col" class="development-state-heading">حالة التطور</th>{% if not show_agreement_number %}<th scope="col">هاتف التواصل</th><th scope="col">البريد الإلكتروني</th>{% else %}<th scope="col">تاريخ البداية</th><th scope="col">تاريخ النهاية</th><th scope="col">حالة الشراكة</th>{% endif %}<th scope="col">القدرة المالية</th>{% if show_agreement_number %}<th scope="col">آخر تحديث للمتابعة</th>{% endif %}<th scope="col">حالة السجل</th><th scope="col">الإجراء</th>
+            <th scope="col">اسم الجهة</th><th scope="col">الفرع</th><th scope="col">النطاق</th><th scope="col" class="development-state-heading">حالة التطور</th>{% if not show_agreement_number %}<th scope="col">هاتف التواصل</th><th scope="col">البريد الإلكتروني</th>{% else %}<th scope="col">تاريخ البداية</th><th scope="col">تاريخ النهاية</th><th scope="col">حالة الشراكة</th>{% endif %}<th scope="col">القدرة المالية</th>{% if show_agreement_number %}<th scope="col">آخر تحديث للمتابعة</th>{% endif %}<th scope="col">حالة السجل</th><th scope="col">الإجراء</th>
           </tr>
         </thead>
         <tbody>
@@ -217,7 +217,7 @@
             </dd>
           </div>
           <div>
-            <dt>الكيان / فرعه</dt><dd>{{ detail.entity.name }} · {{ detail.entity.get_entity_type_display }}
+            <dt>نوع الجهة / الفرع</dt><dd>{{ detail.entity.name }} · {{ detail.entity.get_entity_type_display }}
             {% if detail.entity.branch %}
               / {{ detail.entity.get_branch_display }}
             {% endif %}
