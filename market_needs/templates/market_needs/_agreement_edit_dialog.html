@@ -1,0 +1,219 @@
+<dialog id="market-agreement-edit-dialog" class="partnership-dialog mk-ag-dialog" aria-labelledby="ag-dialog-title">
+  <form method="post" enctype="multipart/form-data" class="dialog-body mk-ag-form" data-ag-form>
+    {% csrf_token %}
+    <div class="dialog-top">
+      <span class="dialog-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+      <button type="button" class="icon-button" data-ag-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <p class="eyebrow">إدارة بيانات الاتفاقية</p>
+    <h2 id="ag-dialog-title">تعديل الاتفاقية</h2>
+    <p class="confirm-name" data-ag-partner-name></p>
+    <div class="field-error" data-ag-error role="alert"></div>
+    <div class="mk-ag-loading" data-ag-loading hidden>جار تحميل بيانات الاتفاقية…</div>
+
+    <div class="mk-ag-accordions" data-ag-body>
+      <!-- نوع الاتفاق المبدئي والمرفقات الداعمة -->
+      <details class="mk-accordion" open>
+        <summary>
+          <div class="mk-acc-head">
+            <h3 class="mk-acc-title">نوع الاتفاق المبدئي والمرفقات الداعمة <span class="required" aria-hidden="true">*</span></h3>
+            <p class="mk-acc-subtitle">أرفق المستندات الداعمة وحدّد نوع الاتفاق المبدئي أو عدّلها في أي وقت.</p>
+          </div>
+          <span class="mk-acc-meta">
+            <span class="subtle-badge is-required-badge">مطلوب</span>
+            <svg class="mk-acc-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="mk-acc-body">
+          <div class="partnership-form-grid">
+            <div class="partnership-field">
+              <label for="ag-partnership-type">نوع الشراكة</label>
+              <select id="ag-partnership-type" name="agreement_partnership_type" data-ag-field="partnership_type">
+                <option value="">اختر نوع الشراكة</option>
+              </select>
+              <div class="field-error" data-ag-err="agreement_partnership_type" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-attachments">المرفقات الداعمة</label>
+              <label class="mk-logo-dropzone" for="ag-attachments">
+                <span class="mk-logo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                </span>
+                <span class="mk-logo-copy">
+                  <strong data-ag-files-label>اختيار المرفقات أو إضافة المزيد</strong>
+                  <small>PDF، PNG، JPG، JPEG · حتى 20 مرفقًا</small>
+                </span>
+                <input class="mk-logo-input" id="ag-attachments" type="file" name="attachments" accept=".pdf,.png,.jpg,.jpeg" multiple data-ag-files-input>
+              </label>
+              <div class="mk-ag-existing-files" data-ag-existing-files></div>
+              <div class="field-error" data-ag-err="attachments" role="alert"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- مدة الاتفاقية والتوقيع والتجديد -->
+      <details class="mk-accordion" open>
+        <summary>
+          <div class="mk-acc-head">
+            <h3 class="mk-acc-title">مدة الاتفاقية والتوقيع والتجديد <span class="required" aria-hidden="true">*</span></h3>
+            <p class="mk-acc-subtitle">تاريخ توقيع الشراكة، تاريخ البداية، المدة بالأشهر وحساب تاريخ النهاية تلقائيًا ونوع التجديد.</p>
+          </div>
+          <span class="mk-acc-meta">
+            <span class="subtle-badge is-required-badge">مطلوب</span>
+            <span class="subtle-badge" data-ag-number-badge hidden>رقم الاتفاقية: <bdi dir="ltr" data-ag-number></bdi></span>
+            <svg class="mk-acc-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="mk-acc-body">
+          <div class="mk-term-row-4">
+            <div class="partnership-field">
+              <label for="ag-signed-on">تاريخ توقيع الشراكة</label>
+              <input id="ag-signed-on" type="date" name="details-signed_on" data-ag-field="signed_on">
+              <div class="field-error" data-ag-err="signed_on" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-starts-on">تاريخ بداية الشراكة</label>
+              <input id="ag-starts-on" type="date" name="details-starts_on" data-ag-field="starts_on">
+              <div class="field-error" data-ag-err="starts_on" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-duration-months">مدة الشراكة بالأشهر</label>
+              <input id="ag-duration-months" type="number" min="1" max="600" placeholder="مثال: 12 أو 24" name="details-duration_months" data-ag-field="duration_months">
+              <div class="field-error" data-ag-err="duration_months" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label>تاريخ نهاية الشراكة (تلقائي)</label>
+              <div class="expiry-readonly-box" dir="ltr" data-ag-expiry>يُحسب تلقائيًا</div>
+            </div>
+          </div>
+          <div class="work-grid-2">
+            <div class="partnership-field">
+              <label for="ag-renewal-rule">نوع التجديد</label>
+              <select id="ag-renewal-rule" name="details-renewal_rule" data-ag-field="renewal_rule">
+                <option value="">اختر نوع التجديد</option>
+              </select>
+              <div class="field-error" data-ag-err="renewal_rule" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-partnership-status">حالة الشراكة</label>
+              <select id="ag-partnership-status" name="details-partnership_status" data-ag-field="partnership_status">
+                <option value="">اختر حالة الشراكة</option>
+              </select>
+              <div class="field-error" data-ag-err="partnership_status" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-signing-region">منطقة التوقيع</label>
+              <select id="ag-signing-region" name="details-signing_region" data-ag-field="signing_region">
+                <option value="">اختر منطقة التوقيع</option>
+              </select>
+              <div class="field-error" data-ag-err="signing_region" role="alert"></div>
+            </div>
+            <div class="partnership-field">
+              <label for="ag-signing-city">مدينة التوقيع</label>
+              <input id="ag-signing-city" type="text" maxlength="120" placeholder="أدخل مدينة التوقيع" name="details-signing_city" data-ag-field="signing_city">
+            </div>
+            <div class="partnership-field">
+              <label for="ag-hq-city">عنوان الجهة (مدينة المقر)</label>
+              <input id="ag-hq-city" type="text" maxlength="120" placeholder="أدخل مدينة المقر" name="details-headquarters_city" data-ag-field="headquarters_city">
+            </div>
+            <div class="partnership-field">
+              <label for="ag-classification">تصنيف الاتفاقية</label>
+              <select id="ag-classification" name="details-agreement_classification" data-ag-field="agreement_classification">
+                <option value="">اختر تصنيف الاتفاقية</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- الموقّعون والممثلون -->
+      <details class="mk-accordion">
+        <summary>
+          <div class="mk-acc-head">
+            <h3 class="mk-acc-title">الموقّعون والممثلون</h3>
+            <p class="mk-acc-subtitle">بيانات موقّعي الشراكة وممثلي المؤسسة والجهة.</p>
+          </div>
+          <span class="mk-acc-meta">
+            <span class="subtle-badge is-optional-badge">اختياري</span>
+            <svg class="mk-acc-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="mk-acc-body">
+          <div class="mk-signatories-cols">
+            <div class="mk-signatory-col">
+              <h4 class="mk-signatory-col-title">بيانات المؤسسة</h4>
+              <div class="partnership-field">
+                <label for="ag-inst-sig">اسم موقّع الشراكة من طرف المؤسسة</label>
+                <input id="ag-inst-sig" type="text" maxlength="160" name="details-institution_signatory" data-ag-field="institution_signatory">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-inst-sig-title">صفته الاعتبارية (المنصب) — المؤسسة</label>
+                <input id="ag-inst-sig-title" type="text" maxlength="160" name="details-institution_signatory_title" data-ag-field="institution_signatory_title">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-inst-rep-name">اسم ممثل المؤسسة</label>
+                <input id="ag-inst-rep-name" type="text" maxlength="160" name="details-institution_rep_name" data-ag-field="institution_rep_name">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-inst-rep-email">البريد الإلكتروني لممثل المؤسسة</label>
+                <input id="ag-inst-rep-email" type="email" dir="ltr" maxlength="254" name="details-institution_rep_email" data-ag-field="institution_rep_email">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-inst-rep-phone">رقم الجوال لممثل المؤسسة</label>
+                <input id="ag-inst-rep-phone" type="text" dir="ltr" maxlength="32" name="details-institution_rep_phone" data-ag-field="institution_rep_phone">
+              </div>
+            </div>
+            <div class="mk-signatory-col">
+              <h4 class="mk-signatory-col-title">بيانات الجهة</h4>
+              <div class="partnership-field">
+                <label for="ag-part-sig">اسم موقّع الشراكة من طرف الجهة</label>
+                <input id="ag-part-sig" type="text" maxlength="160" name="details-partner_signatory" data-ag-field="partner_signatory">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-part-sig-title">صفته الاعتبارية (المنصب) — الجهة</label>
+                <input id="ag-part-sig-title" type="text" maxlength="160" name="details-partner_signatory_title" data-ag-field="partner_signatory_title">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-part-rep-email">البريد الإلكتروني لممثل الجهة</label>
+                <input id="ag-part-rep-email" type="email" dir="ltr" maxlength="254" name="details-partner_rep_email" data-ag-field="partner_rep_email">
+              </div>
+              <div class="partnership-field">
+                <label for="ag-part-rep-phone">رقم الجوال لممثل الجهة</label>
+                <input id="ag-part-rep-phone" type="text" dir="ltr" maxlength="32" name="details-partner_rep_phone" data-ag-field="partner_rep_phone">
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- فرق العمل (المؤسسة والجهة) -->
+      <details class="mk-accordion">
+        <summary>
+          <div class="mk-acc-head">
+            <h3 class="mk-acc-title">فرق العمل (المؤسسة والجهة)</h3>
+            <p class="mk-acc-subtitle">أضف أعضاء فريق عمل المؤسسة وفريق عمل الجهة وصفاتهم (ممثل، رئيس، ضابط اتصال).</p>
+          </div>
+          <span class="mk-acc-meta">
+            <span class="subtle-badge is-optional-badge">اختياري</span>
+            <svg class="mk-acc-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="mk-acc-body">
+          <input type="hidden" name="teams_json" value="[]" data-ag-teams-json>
+          <div class="field-error" data-ag-err="teams_json" role="alert"></div>
+          <div class="mk-ag-teams-list" data-ag-teams-list></div>
+          <div class="mk-ag-team-add-row">
+            <button type="button" class="button button-secondary" data-ag-add-team="institution">+ إضافة عضو (المؤسسة)</button>
+            <button type="button" class="button button-secondary" data-ag-add-team="partner">+ إضافة عضو (الجهة)</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="button button-primary" type="submit" data-ag-submit>حفظ تعديلات الاتفاقية</button>
+      <button class="button button-secondary" type="button" data-ag-close>إلغاء</button>
+    </div>
+  </form>
+</dialog>

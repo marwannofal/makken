@@ -1,3 +1,4 @@
+{% load tz %}
 {% load access_tags %}
 {# MAKKEN ACCESS UI v1 #}
 <section class="market-development-history" aria-labelledby="market-development-title">
@@ -11,11 +12,13 @@
             <span>الحالة الحالية</span>
           {% endif %}
         </div>
-        {% if state.date %}
-          <time datetime="{{ state.date|date:'c' }}" dir="ltr">{{ state.date|date:'d/m/Y H:i:s T' }}</time>
-        {% else %}
-          <p class="muted">لا يوجد تاريخ مسجّل لهذه الحالة</p>
-        {% endif %}
+        {% timezone "Asia/Riyadh" %}
+          {% if state.date %}
+            <time datetime="{{ state.date|date:'c' }}" dir="ltr">{{ state.date|date:'d/m/Y H:i:s' }}</time><small>بتوقيت الرياض (UTC+3)</small>
+          {% else %}
+            <p class="muted">لم تدخل هذه الحالة بعد</p>
+          {% endif %}
+        {% endtimezone %}
       </article>
     {% endfor %}
   </div>

@@ -185,6 +185,8 @@ def requested_operations(request,module,view,kwargs):
     if module=='service_providers':
         action=post.get('action')
         if action not in {'preview','confirm'}:raise PermissionDenied
+        if name=='partner_agreement':
+            return ['view','edit']
         if name in {'create','edit'}:
             payload=implementation.load(post.get('snapshot' if action=='preview' else 'token'),request.user,'editor' if action=='preview' else 'save')
             data=post if action=='preview' else payload.get('data',{})

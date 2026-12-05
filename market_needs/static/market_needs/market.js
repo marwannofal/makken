@@ -495,3 +495,61 @@
   renderLevels();
 })();
 /* END MAKKEN NEED LOGO & DEPT SINGLE v1 */
+
+/* BEGIN MAKKEN FOLLOWUP EXISTING ATTACHMENTS v1 */
+(function initFollowupExistingAttachments() {
+  const dlg = document.getElementById('market-followup-dialog');
+  if (!dlg) return;
+  const box = dlg.querySelector('[data-followup-existing-files]');
+  const list = dlg.querySelector('[data-followup-existing-list]');
+  if (!box || !list) return;
+
+  async function loadExisting(url) {
+    box.hidden = true;
+    list.innerHTML = '';
+    if (!url) return;
+    try {
+      const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
+      const atts = data.attachments || [];
+      if (atts.length) {
+        atts.forEach(function (att) {
+          const a = document.createElement('a');
+          a.className = 'mk-ag-file-pill';
+          a.href = att.download_url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = att.name;
+          list.appendChild(a);
+        });
+        box.hidden = false;
+      }
+      const savedType = data.partnership && data.partnership.partnership_type;
+      const agSel = dlg.querySelector('#id_agreement_type');
+      if (savedType && agSel && !agSel.value) {
+        agSel.value = String(savedType);
+        agSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-followup-open]') : null;
+    if (!btn) return;
+    if (btn.dataset.operation !== 'reject' && btn.dataset.agreementUrl) {
+      setTimeout(function () {
+        const amtEl = dlg.querySelector('#id_amount');
+        if (amtEl && amtEl.value && !amtEl.value.includes(',')) {
+          const [ip, dp] = amtEl.value.trim().split('.');
+          if (ip && /^\d+$/.test(ip)) amtEl.value = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dp !== undefined ? '.' + dp : '');
+        }
+      }, 0);
+      loadExisting(btn.dataset.agreementUrl);
+    } else {
+      box.hidden = true;
+      list.innerHTML = '';
+    }
+  }, true);
+})();
+/* END MAKKEN FOLLOWUP EXISTING ATTACHMENTS v1 */

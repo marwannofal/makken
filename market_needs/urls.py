@@ -8,5 +8,6 @@ urlpatterns = [
     path("new/", views.editor, name="create"),
     path("<int:pk>/edit/", views.editor, name="edit"),
     path("<int:pk>/sponsors/", views.followup, name="followup"),
+    path("<int:pk>/sponsors/<int:partner_pk>/agreement/", views.partner_agreement, name="partner_agreement"),
     path("<int:pk>/attachments/<int:attachment_id>/download/", views.download, name="download"),
 ]
