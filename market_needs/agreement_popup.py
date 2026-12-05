@@ -12,7 +12,8 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from access_control.enforcement import module_view
+from access_control.enforcement import denied, module_view
+from access_control.policy import for_request
 from access_control.regions import scoped
 from agreement_clauses.models import AgreementClassification, AgreementOption, OptionKind
 from partnerships.models import (
@@ -134,6 +135,9 @@ def partner_agreement(request, pk, partner_pk):
         return JsonResponse(_build_payload(partnership, need_id=pk))
 
     # POST: validate & save sections 03, 06, 07, 08 without altering development_state
+    pol = for_request(request)
+    if not pol.superuser and not pol.can('partnerships', 'edit'):
+        return denied(request, 'تتطلب هذه العملية صلاحية تعديل الشراكات.')
     details_form = WillingnessDetailsForm(
         request.POST,
         prefix="details",

@@ -4,7 +4,9 @@
 <div class="row-actions">
   <a class="row-action mk-view-action" href="?{{ filter_query }}&amp;{{ row.detail_param }}&amp;operation=details"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>مشاهدة</span></a>
   {% allowed 'market_needs' 'edit' row.record %}
-    <a class="row-action" href="#agreement-edit" data-agreement-open data-partnership-id="{{ row.record.partnership.pk }}" data-partnership-name="{{ row.record.partnership.name }}" data-agreement-url="{% url 'market_needs:partner_agreement' need.pk row.record.partnership.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg><span>تعديل الاتفاقية</span></a>
+    {% allowed 'partnerships' 'edit' row.record.partnership %}
+      <a class="row-action" href="#agreement-edit" data-agreement-open data-partnership-id="{{ row.record.partnership.pk }}" data-partnership-name="{{ row.record.partnership.name }}" data-agreement-url="{% url 'market_needs:partner_agreement' need.pk row.record.partnership.pk %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg><span>تعديل الاتفاقية</span></a>
+    {% endallowed %}
   {% endallowed %}
   {% if need.status != 'complete' and need.is_active %}
     {% if row.record.status == 'new' %}

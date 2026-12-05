@@ -34,6 +34,8 @@ APPROVED_EDGES = (
     RelationEdge('specializations', 'market_needs', 'need', 'to_many', 'احتياجات السوق'),
 
     RelationEdge('market_needs', 'regions', 'regions', 'to_many', 'المناطق'),
+    RelationEdge('market_needs', 'departments', 'concerned_departments', 'to_many', 'الإدارة المعنية'),
+    RelationEdge('departments', 'market_needs', 'market_needs', 'to_many', 'احتياجات السوق'),
     RelationEdge('regions', 'market_needs', 'market_needs', 'to_many', 'احتياجات السوق'),
 
     RelationEdge('market_needs', 'training_programs', 'program', 'to_one', 'البرنامج التدريبي'),
