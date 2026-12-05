@@ -361,3 +361,137 @@
   });
 })();
 /* END MAKKEN MATCH POPOVER PORTAL FIX v3 */
+
+/* BEGIN MAKKEN NEED LOGO & DEPT SINGLE v1 */
+(function initNeedLogoAndDeptSingle() {
+  // 1. Live logo preview inside sleek dropzone
+  const logoWrap = document.querySelector('[data-mk-logo-field]');
+  if (logoWrap) {
+    const inp = logoWrap.querySelector('[data-mk-logo-input]');
+    const prevWrap = logoWrap.querySelector('[data-mk-logo-preview]');
+    const img = logoWrap.querySelector('[data-mk-logo-img]');
+    const icon = logoWrap.querySelector('[data-mk-logo-icon]');
+    const lbl = logoWrap.querySelector('[data-mk-logo-label]');
+    const meta = logoWrap.querySelector('[data-mk-logo-meta]');
+    if (inp) {
+      inp.addEventListener('change', function () {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        if (lbl) lbl.textContent = f.name;
+        if (meta) meta.textContent = (f.size / 1024 < 1024 ? Math.round(f.size / 1024) + ' كيلوبايت' : (f.size / (1024 * 1024)).toFixed(2) + ' ميجابايت');
+        if (img && prevWrap) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            img.src = ev.target.result;
+            prevWrap.hidden = false;
+            if (icon) icon.hidden = true;
+          };
+          reader.readAsDataURL(f);
+        }
+      });
+    }
+  }
+
+  // 2. Single-select side-by-side cascading الإدارة المعنية
+  const deptHost = document.querySelector('[data-mk-dept-single]');
+  const treeEl = document.getElementById('mk-dept-tree');
+  if (!deptHost || !treeEl) return;
+
+  let nodes = [];
+  try { nodes = JSON.parse(treeEl.textContent || '[]'); } catch (e) { return; }
+  if (!nodes.length) return;
+
+  const nativeSelect = deptHost.querySelector('select[name$="concerned_departments"]');
+  const levelsWrap = deptHost.querySelector('[data-mk-dept-single-levels]');
+  if (!nativeSelect || !levelsWrap) return;
+
+  const byId = Object.create(null);
+  const childrenByParent = Object.create(null);
+  nodes.forEach(function (n) {
+    const sid = String(n['id']);
+    byId[sid] = n;
+    const pid = (n['parent_id'] === null || n['parent_id'] === undefined) ? 'root' : String(n['parent_id']);
+    if (!childrenByParent[pid]) childrenByParent[pid] = [];
+    childrenByParent[pid].push(n);
+  });
+
+  const levelTitles = [
+    'المستوى الأول (الرئيسي)',
+    'المستوى الثاني',
+    'المستوى الثالث',
+    'المستوى الرابع',
+    'المستوى الخامس'
+  ];
+
+  // Build initial path from currently selected value (single)
+  let selectedPath = [];
+  const initSelected = [...nativeSelect.options].find(function (o) { return o.selected && o.value; });
+  if (initSelected && byId[String(initSelected.value)]) {
+    let cur = byId[String(initSelected.value)];
+    const rev = [];
+    const seen = new Set();
+    while (cur && !seen.has(String(cur['id']))) {
+      seen.add(String(cur['id']));
+      rev.push(String(cur['id']));
+      cur = (cur['parent_id'] !== null && cur['parent_id'] !== undefined) ? byId[String(cur['parent_id'])] : null;
+    }
+    selectedPath = rev.reverse();
+  }
+
+  function syncNative() {
+    const deepest = selectedPath.length ? selectedPath[selectedPath.length - 1] : '';
+    [...nativeSelect.options].forEach(function (opt) {
+      opt.selected = Boolean(deepest && String(opt.value) === deepest);
+    });
+  }
+
+  function renderLevels() {
+    levelsWrap.innerHTML = '';
+    let parentKey = 'root';
+    for (let depth = 0; depth <= selectedPath.length; depth++) {
+      const kids = childrenByParent[parentKey] || [];
+      if (!kids.length) break;
+
+      const box = document.createElement('div');
+      box.className = 'mk-dept-single-level';
+
+      const lab = document.createElement('label');
+      lab.textContent = levelTitles[depth] || ('المستوى ' + (depth + 1));
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', lab.textContent);
+
+      const blank = document.createElement('option');
+      blank.value = '';
+      blank.textContent = '— اختر من القائمة —';
+      sel.appendChild(blank);
+
+      const currentVal = selectedPath[depth] || '';
+      kids.forEach(function (item) {
+        const opt = document.createElement('option');
+        opt.value = String(item['id']);
+        opt.textContent = item['name'];
+        if (opt.value === currentVal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener('change', function () {
+        const val = sel.value;
+        selectedPath = selectedPath.slice(0, depth);
+        if (val) selectedPath.push(val);
+        syncNative();
+        renderLevels();
+      });
+
+      box.appendChild(lab);
+      box.appendChild(sel);
+      levelsWrap.appendChild(box);
+
+      if (!currentVal) break;
+      parentKey = currentVal;
+    }
+  }
+
+  syncNative();
+  renderLevels();
+})();
+/* END MAKKEN NEED LOGO & DEPT SINGLE v1 */

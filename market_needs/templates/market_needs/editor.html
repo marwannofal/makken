@@ -5,8 +5,6 @@
 {% load partnership_states %}
 {% block extra_head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'partnerships/dept_cascade_multi.css' %}?v=20261130-1">
-  <script src="{% static 'partnerships/dept_cascade_multi.js' %}?v=20261130-1" defer></script>
 {% endblock %}
 {% block page_actions %}{% endblock %}
 {% block market_content %}
@@ -38,30 +36,31 @@
           {% include "market_needs/_field.html" with field=form.title wide=True %}
           {% include "market_needs/_field.html" with field=form.sector %}
           {% include "market_needs/_field.html" with field=form.specialization %}
-          {% include "market_needs/_field.html" with field=form.regions wide=True %}
-          <div class="partnership-field market-wide mk-logo-upload-box">
-            <label for="{{ form.logo.id_for_label }}">شعار البطاقة <small class="muted">(اختياري — PNG, JPG, WEBP حتى 5 ميجابايت)</small></label>
-            <div class="mk-logo-upload-row">
-              {% if need and need.logo %}
-                <img class="mk-need-logo is-lg" src="{{ need.logo.url }}" alt="شعار البطاقة الحالي">
-              {% endif %}
-              <div class="mk-logo-upload-controls">
-                <input type="file" name="logo" id="{{ form.logo.id_for_label }}" accept="image/png,image/jpeg,image/webp,image/gif">
-                {% if need and need.logo %}
-                  <label class="mk-logo-clear"><input type="checkbox" name="clear_logo" value="1"> إزالة الشعار الحالي</label>
-                {% endif %}
-              </div>
-            </div>
+          {% include "market_needs/_field.html" with field=form.regions %}
+          <div class="partnership-field mk-logo-field" data-mk-logo-field>
+            <label for="{{ form.logo.id_for_label }}">شعار البطاقة <small class="muted">(اختياري)</small></label>
+            <label class="mk-logo-dropzone" for="{{ form.logo.id_for_label }}">
+              <span class="mk-logo-preview-wrap" data-mk-logo-preview{% if not need or not need.logo %} hidden{% endif %}>
+                <img class="mk-need-logo is-lg" data-mk-logo-img src="{% if need and need.logo %}{{ need.logo.url }}{% endif %}" alt="شعار البطاقة">
+              </span>
+              <span class="mk-logo-icon" data-mk-logo-icon{% if need and need.logo %} hidden{% endif %} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              </span>
+              <span class="mk-logo-copy">
+                <strong data-mk-logo-label>{% if need and need.logo %}تغيير شعار البطاقة{% else %}اختر صورة الشعار{% endif %}</strong>
+                <small data-mk-logo-meta>PNG، JPG، WEBP · حتى 5 ميجابايت</small>
+              </span>
+              <input class="mk-logo-input" type="file" name="logo" id="{{ form.logo.id_for_label }}" accept="image/png,image/jpeg,image/webp,image/gif" data-mk-logo-input>
+            </label>
+            {% if need and need.logo %}
+              <label class="mk-logo-clear"><input type="checkbox" name="clear_logo" value="1"> إزالة الشعار الحالي</label>
+            {% endif %}
             <div class="field-error" id="error-logo" role="alert">{{ form.logo.errors }}</div>
           </div>
-          <div class="partnership-field market-wide" data-mk-dept-cascade>
-            <label>الإدارة المعنية <small class="muted">(اختياري — اختر الإدارة والمستويات التابعة لها)</small></label>
+          <div class="partnership-field market-wide mk-dept-single-wrap" data-mk-dept-single>
+            <label>الإدارة المعنية <small class="muted">(اختياري — اختر الإدارة والمستوى التابع لها)</small></label>
             <div hidden>{{ form.concerned_departments }}</div>
-            <div class="mk-dc-levels" data-mk-dept-levels></div>
-            <div class="mk-dc-actions">
-              <button type="button" class="button button-secondary mk-dc-add" data-mk-dept-add>+ إضافة الإدارة المحددة</button>
-            </div>
-            <div class="mk-dc-chips" data-mk-dept-chips></div>
+            <div class="mk-dept-single-grid" data-mk-dept-single-levels></div>
             <div class="field-error" id="error-concerned_departments" role="alert">{{ form.concerned_departments.errors }}</div>
           </div>
           {% include "market_needs/_field.html" with field=form.description wide=True %}

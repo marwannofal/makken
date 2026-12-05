@@ -2310,7 +2310,8 @@ dialog .market-summary strong {
 }
 /* END MAKKEN DIALOG KPI FIT FIX v1 */
 
-/* BEGIN MAKKEN NEED LOGO STYLES v1 */
+
+/* BEGIN MAKKEN NEED LOGO STYLES v2 */
 .mk-need-title-wrap {
   display: inline-flex;
   align-items: center;
@@ -2328,8 +2329,8 @@ dialog .market-summary strong {
   flex-shrink: 0;
 }
 .mk-need-logo.is-lg {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   padding: 3px;
 }
@@ -2342,27 +2343,138 @@ dialog .market-summary strong {
 .mk-detail-logo-wrap {
   margin-bottom: 12px;
 }
-.mk-logo-upload-row {
-  display: flex;
+.mk-logo-dropzone {
+  position: relative;
+  display: flex !important;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  border: 1px dashed #b9d1e0;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1.5px dashed #9ec3d8;
   border-radius: 12px;
-  background: #f8fbfd;
+  background: #f6fbfe;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
-.mk-logo-upload-controls {
+.mk-logo-dropzone:hover,
+.mk-logo-dropzone:focus-within {
+  border-color: #005b85;
+  background: #eef7fc;
+  box-shadow: 0 0 0 3px rgba(0, 91, 133, 0.08);
+}
+.mk-logo-input {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: pointer;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.mk-logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e1f1fa;
+  color: #005b85;
+  flex-shrink: 0;
+}
+.mk-logo-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mk-logo-copy {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+  min-width: 0;
+}
+.mk-logo-copy strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #003b5c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-logo-copy small {
+  font-size: 0.78rem;
+  color: #5b7282;
 }
 .mk-logo-clear {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
+  margin-top: 6px;
+  font-size: 0.84rem;
   color: #b91c1c;
   cursor: pointer;
 }
-/* END MAKKEN NEED LOGO STYLES v1 */
+.mk-dept-single-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 4px;
+}
+.mk-dept-single-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk-dept-single-level label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #355060;
+}
+.mk-dept-single-level select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd9e2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f293a;
+  font: inherit;
+}
+@media (max-width: 720px) {
+  .mk-dept-single-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mk-logo-icon[hidden],
+.mk-logo-preview-wrap[hidden] {
+  display: none !important;
+}
+.mk-logo-clear {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: fit-content !important;
+  margin-top: 8px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: #b91c1c !important;
+  cursor: pointer;
+}
+.mk-logo-clear input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  accent-color: #b91c1c;
+}
+
+/* END MAKKEN NEED LOGO STYLES v2 */
