@@ -1,3 +1,4 @@
+{% load partnership_states %}
 {% load access_tags %}
 {# MAKKEN ACCESS UI v1 #}
 {% load market_tags %}
@@ -38,7 +39,7 @@
         <p class="field-help">يمكنك إدخال نسبة الدعم أو مبلغ المساهمة مباشرةً ليُحسب الحقل الآخر تلقائيًا من المبلغ المتبقي.</p>
       </div>
       <div class="market-promo-box" data-capability-promotion{% if operation != 'approve' or selected_record.partnership.development_state_id != 'capability' %} hidden{% endif %}>
-        <p class="market-promo-banner"><strong>الترقية التلقائية من <span class="mk-inline-state is-capability">قدرة</span> إلى <span class="mk-inline-state is-care">رعاية</span>:</strong> اختر نوع الاتفاقية وأرفق المستندات الداعمة أدناه. سيتم إسناد العمل تلقائيًا إلى: <strong>{{ display_name }}</strong>.</p>
+        <p class="market-promo-banner"><strong>الترقية التلقائية من {% development_pill state_colors.capability %} إلى {% development_pill state_colors.care %}:</strong> اختر نوع الاتفاقية وأرفق المستندات الداعمة أدناه. سيتم إسناد العمل تلقائيًا إلى: <strong>{{ display_name }}</strong>.</p>
         {% include 'market_needs/_field.html' with field=followup_form.agreement_type %}
       </div>
       <div data-willingness-doc-type{% if operation != 'approve' or selected_record.partnership.development_state_id == 'capability' %} hidden{% endif %}>

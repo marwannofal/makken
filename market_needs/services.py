@@ -59,7 +59,7 @@ def lock_need(pk, version):
 
 @service_operation('market_needs', 'save_need')
 @transaction.atomic
-def save_need(data, actor, pk=None, version=None, nonce=None):
+def save_need(data, actor, pk=None, version=None, nonce=None, files=None):
     need = lock_need(pk, version) if pk else None
     if need and need.status == NeedStatus.COMPLETE:
         raise Conflict("لا يمكن تعديل بطاقة مكتملة الدعم؛ يُسمح بالمشاهدة فقط.")
@@ -91,7 +91,7 @@ def save_need(data, actor, pk=None, version=None, nonce=None):
             except (ValueError, TypeError):
                 ids = []
         list(model.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
-    form = NeedForm(data, instance=need, actor=actor)
+    form = NeedForm(data, files, instance=need, actor=actor)
     if not form.is_valid():
         raise InvalidForm(form)
     clean = form.cleaned_data
@@ -123,6 +123,16 @@ def save_need(data, actor, pk=None, version=None, nonce=None):
         need.version += 1
     need.save()
     need.regions.set(clean["regions"])
+    if clean.get("clear_logo"):
+        if need.logo:
+            need.logo.delete(save=False)
+        need.logo = None
+        need.save(update_fields=["logo"])
+    elif clean.get("logo"):
+        need.logo = clean["logo"]
+        need.save(update_fields=["logo"])
+    if "concerned_departments" in clean:
+        need.concerned_departments.set(clean["concerned_departments"])
     # Keep funded line identities: approved allocations reference these rows.
     if not is_working_locked:
         need.expense_lines.all().delete()

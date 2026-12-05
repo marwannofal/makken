@@ -1,6 +1,7 @@
 {% load access_tags %}
 {# MAKKEN ACCESS UI v1 #}
 {% include "access_control/_regional_notice.html" with item=need %}
+{% if need.logo %}<div class="mk-detail-logo-wrap"><img class="mk-need-logo is-xl" src="{{ need.logo.url }}" alt="شعار {{ need.title }}"></div>{% endif %}
 <dl class="detail-grid">
   <div>
     <dt>رقم الحاجة</dt><dd><bdi>{{ need.number }}</bdi></dd>
@@ -65,6 +66,11 @@
   <div>
     <dt>تاريخ الإنشاء</dt><dd>{{ need.created_at|date:'d/m/Y H:i:s T' }}</dd>
   </div>
+  {% if need.concerned_departments.all %}
+  <div>
+    <dt>الإدارة المعنية</dt><dd>{% for dept in need.concerned_departments.all %}<span class="tag">{{ dept.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</dd>
+  </div>
+  {% endif %}
 </dl>
 <div class="market-description">
   <h3>وصف الحاجة</h3><p>{{ need.description|linebreaksbr }}</p>

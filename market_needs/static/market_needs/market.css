@@ -2309,3 +2309,60 @@ dialog .market-summary strong {
   }
 }
 /* END MAKKEN DIALOG KPI FIT FIX v1 */
+
+/* BEGIN MAKKEN NEED LOGO STYLES v1 */
+.mk-need-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mk-need-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #d7e5ee;
+  background: #ffffff;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.mk-need-logo.is-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  padding: 3px;
+}
+.mk-need-logo.is-xl {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  padding: 4px;
+}
+.mk-detail-logo-wrap {
+  margin-bottom: 12px;
+}
+.mk-logo-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px dashed #b9d1e0;
+  border-radius: 12px;
+  background: #f8fbfd;
+}
+.mk-logo-upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk-logo-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #b91c1c;
+  cursor: pointer;
+}
+/* END MAKKEN NEED LOGO STYLES v1 */

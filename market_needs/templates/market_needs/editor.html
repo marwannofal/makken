@@ -5,6 +5,8 @@
 {% load partnership_states %}
 {% block extra_head %}
   {{ block.super }}
+  <link rel="stylesheet" href="{% static 'partnerships/dept_cascade_multi.css' %}?v=20261130-1">
+  <script src="{% static 'partnerships/dept_cascade_multi.js' %}?v=20261130-1" defer></script>
 {% endblock %}
 {% block page_actions %}{% endblock %}
 {% block market_content %}
@@ -12,7 +14,7 @@
   {% if need and need.status == 'working' or need and need.approved_support %}
     <p class="feedback feedback-info"><strong>بطاقة الحاجة في حالة «جاري العمل تأمين رعاة» أو تحتوي على مساهمات معتمدة؛ تم قفل بنود الصرف والمبالغ والبرنامج ومعايير المطابقة (القطاع، التخصص، المناطق) حفاظًا على دقة الترشيحات، بينما يمكنك تعديل البيانات الوصفية وحالة التفعيل.</strong></p>
   {% endif %}
-  <form method="post" data-need-editor data-financial-locked="{% if need and need.status == 'working' or need and need.approved_support %}1{% else %}0{% endif %}" data-funded-locked="{% if need and need.approved_support %}1{% else %}0{% endif %}" data-market-confirm="راجع بيانات الحاجة وبنود الصرف والمجموع. هل تريد تأكيد حفظ البطاقة؟">
+  <form method="post" enctype="multipart/form-data" data-need-editor data-financial-locked="{% if need and need.status == 'working' or need and need.approved_support %}1{% else %}0{% endif %}" data-funded-locked="{% if need and need.approved_support %}1{% else %}0{% endif %}" data-market-confirm="راجع بيانات الحاجة وبنود الصرف والمجموع. هل تريد تأكيد حفظ البطاقة؟">
     {% csrf_token %}
     <input type="hidden" name="snapshot" value="{{ snapshot }}">{{ form.lines }}{{ form.dependencies_confirmed }}
     <details class="mk-accordion"{% if form.errors %} open{% endif %}>
@@ -37,6 +39,31 @@
           {% include "market_needs/_field.html" with field=form.sector %}
           {% include "market_needs/_field.html" with field=form.specialization %}
           {% include "market_needs/_field.html" with field=form.regions wide=True %}
+          <div class="partnership-field market-wide mk-logo-upload-box">
+            <label for="{{ form.logo.id_for_label }}">شعار البطاقة <small class="muted">(اختياري — PNG, JPG, WEBP حتى 5 ميجابايت)</small></label>
+            <div class="mk-logo-upload-row">
+              {% if need and need.logo %}
+                <img class="mk-need-logo is-lg" src="{{ need.logo.url }}" alt="شعار البطاقة الحالي">
+              {% endif %}
+              <div class="mk-logo-upload-controls">
+                <input type="file" name="logo" id="{{ form.logo.id_for_label }}" accept="image/png,image/jpeg,image/webp,image/gif">
+                {% if need and need.logo %}
+                  <label class="mk-logo-clear"><input type="checkbox" name="clear_logo" value="1"> إزالة الشعار الحالي</label>
+                {% endif %}
+              </div>
+            </div>
+            <div class="field-error" id="error-logo" role="alert">{{ form.logo.errors }}</div>
+          </div>
+          <div class="partnership-field market-wide" data-mk-dept-cascade>
+            <label>الإدارة المعنية <small class="muted">(اختياري — اختر الإدارة والمستويات التابعة لها)</small></label>
+            <div hidden>{{ form.concerned_departments }}</div>
+            <div class="mk-dc-levels" data-mk-dept-levels></div>
+            <div class="mk-dc-actions">
+              <button type="button" class="button button-secondary mk-dc-add" data-mk-dept-add>+ إضافة الإدارة المحددة</button>
+            </div>
+            <div class="mk-dc-chips" data-mk-dept-chips></div>
+            <div class="field-error" id="error-concerned_departments" role="alert">{{ form.concerned_departments.errors }}</div>
+          </div>
           {% include "market_needs/_field.html" with field=form.description wide=True %}
           <div class="partnership-field market-wide mk-duration-field">
             <div class="mk-duration-head">
@@ -188,4 +215,5 @@
     </div>
   </form>
   {{ catalog|json_script:"market-catalog" }}
+  {{ dept_tree|json_script:'mk-dept-tree' }}
 {% endblock %}

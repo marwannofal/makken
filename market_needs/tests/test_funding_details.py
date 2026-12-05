@@ -355,8 +355,8 @@ class FundingDetailsTests(MarketFixtures, TestCase):
         res = self.client.get(reverse("market_needs:followup", args=[need2.pk]) + "?states=capability&scopes=local")
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "mk-match-popover")
-        self.assertContains(res, "mk-inline-state is-capability")
-        self.assertContains(res, "mk-inline-state is-care")
+        self.assertContains(res, "development-state-pill")
+        self.assertContains(res, "development-state-pill")
 
 
     def test_batch2_working_lock_modal_tables_and_execution_labels(self):

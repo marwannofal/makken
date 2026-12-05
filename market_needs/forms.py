@@ -43,6 +43,9 @@ class NeedForm(forms.Form):
     beneficiaries = forms.IntegerField(label="عدد المستفيدين", min_value=1, max_value=1000000000)
     observed_on = forms.DateField(label="تاريخ الرصد", initial=timezone.localdate, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), input_formats=["%d/%m/%Y", "%Y-%m-%d"])
     is_active = forms.ChoiceField(label="حالة السجل", choices=[("1", "نشط"), ("0", "غير نشط")], initial="1")
+    logo = forms.ImageField(label="شعار البطاقة", required=False, widget=forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg,image/webp,image/gif"}))
+    clear_logo = forms.BooleanField(label="إزالة الشعار الحالي", required=False)
+    concerned_departments = forms.ModelMultipleChoiceField(label="الإدارة المعنية", queryset=None, required=False)
     program = forms.ModelChoiceField(label="البرنامج التدريبي", queryset=TrainingProgram.objects.none())
     lines = forms.CharField(widget=forms.HiddenInput, max_length=60000, initial="[]")
     dependencies_confirmed = forms.BooleanField(required=False, widget=forms.HiddenInput)
@@ -72,6 +75,9 @@ class NeedForm(forms.Form):
         self.fields["regions"].queryset = region_choices(actor, old_regions).order_by("name") if actor is not None else Region.objects.filter(Q(is_active=True) | Q(pk__in=old_regions)).order_by("name")
         self.fields["regions"].error_messages.update(invalid_list="اختر المناطق من القائمة.", invalid_pk_value="أحد معرّفات المناطق غير صحيح.")
         self.fields["regions"].label_from_instance = lambda obj: obj.name + (" (غير نشط — محفوظ سابقًا)" if not obj.is_active else "")
+        from accounts.models import Department
+        old_depts = list(instance.concerned_departments.values_list("pk", flat=True)) if instance else []
+        self.fields["concerned_departments"].queryset = Department.objects.filter(Q(is_active=True) | Q(pk__in=old_depts)).order_by("name")
         for name, field in self.fields.items():
             field.error_messages["required"] = "هذا الحقل مطلوب."
             field.error_messages["invalid_choice"] = "اختر قيمة متاحة من القائمة."
@@ -82,10 +88,16 @@ class NeedForm(forms.Form):
             if getattr(field, "max_length", None):
                 field.error_messages["max_length"] = "الحد الأقصى %(limit_value)s حرفًا."
             field.widget.attrs["aria-describedby"] = "error-" + name
-            if isinstance(field.widget, forms.Select):
+            if isinstance(field.widget, forms.Select) and name != "concerned_departments":
                 field.widget.attrs["data-market-select"] = ""
             if isinstance(field, forms.IntegerField):
                 field.widget.attrs["inputmode"] = "numeric"
+
+    def clean_logo(self):
+        img = self.cleaned_data.get('logo')
+        if img and getattr(img, 'size', 0) > 5 * 1024 * 1024:
+            raise forms.ValidationError('حجم الشعار يجب ألا يتجاوز 5 ميجابايت.')
+        return img
 
     def clean_title(self):
         text = normalize_name(self.cleaned_data["title"])

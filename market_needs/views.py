@@ -95,7 +95,7 @@ def initial(need):
         return {"lines": "[]", "is_active": "1", "duration_days": 0, "duration_months": 0, "duration_years": 0}
     data = {name: getattr(need, name) for name in ("title", "description", "duration_days", "duration_months", "duration_years", "source", "beneficiaries", "observed_on")}
     data.update(sector=need.sector_id, specialization=need.specialization_id, program=need.program_id,
-                regions=list(need.regions.values_list("pk", flat=True)), is_active="1" if need.is_active else "0",
+                regions=list(need.regions.values_list("pk", flat=True)), concerned_departments=list(need.concerned_departments.values_list("pk", flat=True)), is_active="1" if need.is_active else "0",
                 search_states=list(need.search_states or []), search_scopes=list(need.search_scopes or []),
                 lines=json.dumps([{"expense": line.expense_item_id, "shape": line.sponsorship_shape_id, "amount": str(line.amount)} for line in need.expense_lines.all()]))
     return data
@@ -132,12 +132,12 @@ def editor(request, pk=None):
     snapshot, status = token(request, need), 200
     if request.method == "POST":
         try:
-            if int(request.META.get("CONTENT_LENGTH") or 0) > 150000:
+            if int(request.META.get("CONTENT_LENGTH") or 0) > 6 * 1024 * 1024:
                 raise signing.BadSignature
             payload = load_token(request, pk, {"save"})
             snapshot = request.POST["snapshot"]
-            form = NeedForm(request.POST, instance=need, actor=request.user)
-            saved = services.save_need(request.POST, request.user, pk, payload["version"], payload["nonce"])
+            form = NeedForm(request.POST, request.FILES, instance=need, actor=request.user)
+            saved = services.save_need(request.POST, request.user, pk, payload["version"], payload["nonce"], files=request.FILES)
             messages.success(request, "تم حفظ بطاقة حاجة السوق بنجاح.")
             request.session[HIGHLIGHT_SESSION_KEY] = saved.pk
             return add_login_headers(redirect("market_needs:index"))
@@ -150,7 +150,9 @@ def editor(request, pk=None):
                 form = exc.form
     state_colors = StateColor.objects.in_bulk()
     editor_state_options = [{"choice": choice, "state": state_colors.get(choice.data["value"])} for choice in form["search_states"]]
-    context.update(need=need, form=form, state_options=editor_state_options, snapshot=snapshot, catalog=catalog(need))
+    from accounts.models import Department
+    dept_tree = list(Department.objects.filter(is_active=True).order_by('parent_id', 'name').values('id', 'name', 'parent_id', 'kind'))
+    context.update(need=need, form=form, state_options=editor_state_options, snapshot=snapshot, catalog=catalog(need), dept_tree=dept_tree)
     return add_login_headers(render(request, "market_needs/editor.html", context, status=status))
 
 
@@ -438,7 +440,7 @@ def followup(request, pk):
     configured_states = [state_colors[s] for s in (need.search_states or []) if s in state_colors]
     scope_labels_map = dict(_Scope.choices)
     configured_scopes = [scope_labels_map[s] for s in (need.search_scopes or []) if s in scope_labels_map]
-    context.update(state_options=state_options, configured_states=configured_states, configured_scopes=configured_scopes, need=need, filter_form=filters, matches=explain(need, page), page_obj=page, records=rows, add_token=token(request, need, "add"),
+    context.update(state_colors=state_colors, state_options=state_options, configured_states=configured_states, configured_scopes=configured_scopes, need=need, filter_form=filters, matches=explain(need, page), page_obj=page, records=rows, add_token=token(request, need, "add"),
                    followup_form=followup_form or FollowupForm(need=need), selected_record=selected_record, selected_row=selected_row, operation=operation,
                    record_page=record_page, show_record_details=operation == "details" and selected_record is not None,
                    development_history=development_timeline(selected_record.partnership) if selected_record else [],

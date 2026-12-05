@@ -52,11 +52,11 @@
         <tbody>
           {% for row in rows %}
             <tr data-market-row{% if highlighted_pk and row.need.pk == highlighted_pk %} class="is-highlighted-row" data-highlighted-row{% endif %} data-url="?{{ filter_query }}&amp;page={{ page_obj.number }}&amp;detail={{ row.need.pk }}">
-              <th scope="row"><a class="market-row-title" href="?{{ filter_query }}&amp;page={{ page_obj.number }}&amp;detail={{ row.need.pk }}">{{ row.need.title }}</a>
+              <th scope="row"><div class="mk-need-title-wrap">{% if row.need.logo %}<img class="mk-need-logo" src="{{ row.need.logo.url }}" alt="" loading="lazy">{% endif %}<div><a class="market-row-title" href="?{{ filter_query }}&amp;page={{ page_obj.number }}&amp;detail={{ row.need.pk }}">{{ row.need.title }}</a>
               {% if not row.need.region_writable %}
                 <small class="muted">مشترك · عرض فقط</small>
               {% endif %}
-              <small><bdi>{{ row.need.number }}</bdi></small></th><td>{{ row.need.sector.name }}</td><td>{{ row.need.specialization.name }}<small>
+              <small><bdi>{{ row.need.number }}</bdi></small></div></div></th><td>{{ row.need.sector.name }}</td><td>{{ row.need.specialization.name }}<small>
               {% for region in row.need.regions.all %}
                 {{ region.name }}
                 {% if not forloop.last %}
